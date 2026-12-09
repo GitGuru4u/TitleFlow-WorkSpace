@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TitleFlow — Enterprise Title Search & Production Workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Left Navigation Rail (Qualia Style) -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">TF</div>
+        <div>
+          <div class="brand-name">TitleFlow</div>
+          <div class="brand-sub">Title & Settlement OS</div>
+        </div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">ACTIVE ORDERS</div>
+        <div id="orderList" class="order-list"></div>
+      </div>
+
+      <div class="sidebar-section">
+        <div class="sidebar-label">QUICK MACROS (TYPE + SPACE)</div>
+        <div class="macro-cheatsheet">
+          <div class="macro-row"><code>/warr</code><span>Vesting Deed</span></div>
+          <div class="macro-row"><code>/mtge</code><span>Deed of Trust Req.</span></div>
+          <div class="macro-row"><code>/lien</code><span>Municipal Lien Req.</span></div>
+          <div class="macro-row"><code>/ease</code><span>Utility Easement</span></div>
+          <div class="macro-row"><code>/tax</code><span>2026 Property Tax</span></div>
+          <div class="macro-row"><code>/lot</code><span>Subdivision Legal</span></div>
+        </div>
+      </div>
+
+      <div class="sidebar-footer">
+        <button id="btnResetDemo" class="btn-ghost-dark" title="Reset sample data">Reset Demo Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <div class="main-area">
+      <!-- Top Order Header & Pipeline -->
+      <header class="topbar">
+        <div class="order-meta">
+          <div class="order-title-row">
+            <span id="hdrOrderNum" class="order-badge">ORD-2026-8841</span>
+            <h1 id="hdrAddress" class="order-address">742 Evergreen Terrace, Austin, TX 78701</h1>
+          </div>
+          <div class="order-submeta">
+            <span>APN: <strong id="hdrApn">02-1409-0812-0000</strong></span>
+            <span>•</span>
+            <span>County: <strong id="hdrCounty">Travis County, TX</strong></span>
+            <span>•</span>
+            <span>Buyer: <strong id="hdrBuyer">Apex Meridian Holdings LLC</strong></span>
+          </div>
+        </div>
+
+        <!-- Qualia-Style Workflow Stage Pills -->
+        <div class="pipeline" id="pipelineStages">
+          <button class="stage-pill active" data-stage="Search">1. Search</button>
+          <button class="stage-pill" data-stage="Exam">2. Exam</button>
+          <button class="stage-pill" data-stage="Commitment">3. Commitment</button>
+          <button class="stage-pill" data-stage="Clear to Close">4. Clear to Close</button>
+        </div>
+
+        <!-- Typing Telemetry -->
+        <div class="telemetry">
+          <div class="metric">
+            <span class="metric-val" id="statWpm">0</span>
+            <span class="metric-lbl">WPM</span>
+          </div>
+          <div class="metric">
+            <span class="metric-val accent-green" id="statSaved">0</span>
+            <span class="metric-lbl">Chars Saved</span>
+          </div>
+          <button id="btnShortcuts" class="btn-outline" title="Keyboard Shortcuts (?)">Shortcuts (?)</button>
+        </div>
+      </header>
+
+      <!-- Workspace Tabs -->
+      <nav class="workspace-tabs">
+        <button class="tab-btn active" data-tab="abstracting">
+          Chain of Title & Abstracting <span class="kbd">Alt+Q</span>
+        </button>
+        <button class="tab-btn" data-tab="legal">
+          Legal Description & Schedule B <span class="kbd">Alt+W</span>
+        </button>
+        <button class="tab-btn" data-tab="commitment">
+          Live ALTA Commitment <span class="kbd">Alt+E</span>
+        </button>
+      </nav>
+
+      <!-- TAB 1: Split-Screen Abstracting -->
+      <main id="tab-abstracting" class="workspace-split active">
+        <!-- Left Pane: County Recorder Document Viewer -->
+        <section class="pane pane-viewer">
+          <div class="pane-header">
+            <div>
+              <span class="pane-title">County Recorder Images</span>
+              <span class="pane-hint">Switch docs: Alt+1, Alt+2, Alt+3</span>
+            </div>
+            <div class="doc-switcher" id="docSwitcher"></div>
+          </div>
+          <div class="doc-canvas">
+            <article class="scanned-sheet" id="scannedSheet"></article>
+          </div>
+        </section>
+
+        <!-- Right Pane: Rapid Keyboard Entry + Chain of Title -->
+        <section class="pane pane-entry">
+          <div class="pane-header">
+            <div>
+              <span class="pane-title">Rapid Instrument Entry</span>
+              <span class="pane-hint">Commit & Next: <strong>Ctrl + Enter</strong></span>
+            </div>
+            <button type="button" id="btnAutoFillDoc" class="btn-subtle" title="OCR Assist (Alt+O)">
+              ⚡ OCR Auto-Fill
+            </button>
+          </div>
+
+          <form id="instrumentForm" class="entry-form" autocomplete="off">
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="fType">Instrument Type</label>
+                <select id="fType" required>
+                  <option value="Warranty Deed">Warranty Deed</option>
+                  <option value="Special Warranty Deed">Special Warranty Deed</option>
+                  <option value="Deed of Trust">Deed of Trust / Mortgage</option>
+                  <option value="Municipal Tax Lien">Municipal Tax Lien</option>
+                  <option value="Utility Easement">Utility Easement</option>
+                  <option value="Release of Lien">Release of Lien</option>
+                </select>
+              </div>
+              <div class="field">
+                <label for="fInstNo">Inst. # / Book-Page</label>
+                <input id="fInstNo" type="text" placeholder="e.g. 2021-004913" required />
+              </div>
+              <div class="field">
+                <label for="fStatus">Title Status</label>
+                <select id="fStatus">
+                  <option value="Open / Active">Open / Active</option>
+                  <option value="Vested">Vested in Current Owner</option>
+                  <option value="Released">Released / Prior</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="form-grid-3">
+              <div class="field">
+                <label for="fDated">Dated (MM/DD/YYYY)</label>
+                <input id="fDated" type="text" placeholder="05/14/2021" maxlength="10" required />
+              </div>
+              <div class="field">
+                <label for="fRecorded">Recorded (MM/DD/YYYY)</label>
+                <input id="fRecorded" type="text" placeholder="05/18/2021" maxlength="10" required />
+              </div>
+              <div class="field">
+                <label for="fAmount">Consideration / Principal ($)</label>
+                <input id="fAmount" type="text" placeholder="485,000.00" />
+              </div>
+            </div>
+
+            <div class="form-grid-2">
+              <div class="field">
+                <label for="fGrantor">Grantor / Borrower (Auto-Caps)</label>
+                <input id="fGrantor" type="text" placeholder="SMITH, ROBERT & JANE" required />
+              </div>
+              <div class="field">
+                <label for="fGrantee">Grantee / Lender (Auto-Caps)</label>
+                <input id="fGrantee" type="text" placeholder="FIRST NATIONAL BANK OF TEXAS" required />
+              </div>
+            </div>
+
+            <div class="field">
+              <label for="fNotes">Examiner Notes & Indexing (Supports <code>/macros</code> + Space)</label>
+              <input id="fNotes" type="text" class="macro-enabled" placeholder="Type /mtge + Space to insert standard payoff clause..." />
+            </div>
+
+            <div class="form-actions">
+              <span class="shortcut-tip">Press <kbd>Tab</kbd> between fields • <kbd>Ctrl+Enter</kbd> to save</span>
+              <button type="submit" class="btn-primary">Save Instrument to Chain</button>
+            </div>
+          </form>
+
+          <!-- Chain of Title Table -->
+          <div class="chain-section">
+            <div class="chain-header">
+              <h3>Abstracted Chain of Title (<span id="chainCount">0</span>)</h3>
+              <span class="chain-sub">Chronological order • Click status badge to toggle</span>
+            </div>
+            <div class="table-wrap">
+              <table class="chain-table">
+                <thead>
+                  <tr>
+                    <th>Rec. Date</th>
+                    <th>Instrument</th>
+                    <th>Inst. #</th>
+                    <th>Grantor → Grantee</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="chainTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- TAB 2: Legal Description & Schedule B -->
+      <main id="tab-legal" class="workspace-single">
+        <div class="two-col-cards">
+          <div class="card">
+            <div class="card-header">
+              <h2>Schedule A — Legal Description</h2>
+              <span class="badge-blue">Type <code>/lot</code> + Space</span>
+            </div>
+            <p class="card-desc">Transcribe or expand metes & bounds or subdivision lot/block legal descriptions.</p>
+            <textarea id="legalDescInput" class="legal-textarea macro-enabled" rows="8" placeholder="Type /lot + Space for standard subdivision legal description..."></textarea>
+          </div>
+
+          <div class="card">
+            <div class="card-header">
+              <h2>Schedule B-II — Special Exceptions</h2>
+              <span class="badge-blue">Type <code>/ease</code> or <code>/tax</code> + Space</span>
+            </div>
+            <p class="card-desc">Add standard or custom title exceptions that will appear on the ALTA Commitment.</p>
+            <div class="exception-adder">
+              <textarea id="exceptionInput" class="legal-textarea macro-enabled" rows="4" placeholder="Type /ease + Space or /tax + Space..."></textarea>
+              <button id="btnAddException" class="btn-primary">Add Exception (Ctrl+Enter)</button>
+            </div>
+            <ul id="exceptionsList" class="exceptions-list"></ul>
+          </div>
+        </div>
+      </main>
+
+      <!-- TAB 3: Live ALTA Title Commitment -->
+      <main id="tab-commitment" class="workspace-single">
+        <div class="commitment-toolbar">
+          <div>
+            <h2>ALTA Title Insurance Commitment (2021 Form)</h2>
+            <p>Auto-populated in real time from abstracted instruments, vesting deeds, and Schedule B exceptions.</p>
+          </div>
+          <button id="btnPrintCommitment" class="btn-primary">Print / Save as PDF</button>
+        </div>
+        <div id="commitmentDocument" class="commitment-paper"></div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification -->
+  <div id="toast" class="toast"></div>
+
+  <!-- Keyboard Shortcuts Modal -->
+  <div id="shortcutsModal" class="modal-backdrop hidden">
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3>Keyboard-First Shortcuts</h3>
+        <button id="btnCloseModal" class="btn-icon">✕</button>
+      </div>
+      <div class="shortcut-grid">
+        <div><kbd>Ctrl + Enter</kbd></div><div>Save Instrument / Add Exception</div>
+        <div><kbd>Alt + 1 / 2 / 3</kbd></div><div>Switch County Recorder Document</div>
+        <div><kbd>Alt + Q / W / E</kbd></div><div>Switch Workspace Tabs</div>
+        <div><kbd>Alt + O</kbd></div><div>OCR Auto-Fill Current Document</div>
+        <div><kbd>/warr</kbd> + <kbd>Space</kbd></div><div>Expand Warranty Deed Clause</div>
+        <div><kbd>/mtge</kbd> + <kbd>Space</kbd></div><div>Expand Mortgage Payoff Requirement</div>
+        <div><kbd>/lien</kbd> + <kbd>Space</kbd></div><div>Expand Municipal Lien Requirement</div>
+        <div><kbd>/ease</kbd> + <kbd>Space</kbd></div><div>Expand Utility Easement Exception</div>
+        <div><kbd>/tax</kbd> + <kbd>Space</kbd></div><div>Expand 2026 Property Tax Exception</div>
+        <div><kbd>/lot</kbd> + <kbd>Space</kbd></div><div>Expand Subdivision Legal Description</div>
+      </div>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
