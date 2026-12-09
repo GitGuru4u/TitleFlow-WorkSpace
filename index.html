@@ -2,432 +2,279 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8" />
-  <title>Title Typing Sandbox (Draft Recovery + Export + Undo + Dup Warning)</title>
-  <style>
-    body { font-family: system-ui, sans-serif; margin: 24px; background: #f8fafc; color: #0f172a; }
-    .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
-    .card { background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; padding: 16px; }
-    label { display: block; font-size: 12px; font-weight: 600; margin-top: 10px; }
-    input, select { width: 100%; padding: 8px; margin-top: 4px; border: 1px solid #94a3b8; border-radius: 6px; box-sizing: border-box; }
-    input.warn-input { border-color: #d97706; background: #fffbeb; }
-    button { margin-top: 12px; padding: 8px 13px; background: #2563eb; color: #fff; border: none; border-radius: 6px; font-weight: 600; cursor: pointer; font-size: 13px; }
-    button:hover { background: #1d4ed8; }
-    button.secondary { background: #e2e8f0; color: #0f172a; }
-    button.secondary:hover { background: #cbd5e1; }
-    button.danger { background: #fee2e2; color: #991b1b; }
-    button.danger:hover { background: #fecaca; }
-    button.small { margin-top: 0; padding: 4px 8px; font-size: 12px; }
-    table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
-    th, td { border-bottom: 1px solid #e2e8f0; padding: 8px; text-align: left; vertical-align: top; }
-    .bar { display: flex; flex-wrap: wrap; gap: 20px; margin-bottom: 12px; font-weight: 600; align-items: center; }
-    .draft-banner { display: none; justify-content: space-between; align-items: center; gap: 12px; background: #eff6ff; border: 1px solid #93c5fd; color: #1e3a8a; padding: 10px 14px; border-radius: 8px; margin-bottom: 14px; font-size: 13px; }
-    .draft-banner.visible { display: flex; }
-    .draft-banner button { margin-top: 0; padding: 6px 10px; font-size: 12px; }
-    .dup-alert { display: none; margin-top: 6px; padding: 8px 10px; border-radius: 6px; background: #fffbeb; border: 1px solid #f59e0b; color: #92400e; font-size: 12px; }
-    .dup-alert.visible { display: block; }
-    .undo-bar { display: none; justify-content: space-between; align-items: center; gap: 12px; margin-top: 10px; padding: 8px 12px; border-radius: 6px; background: #0f172a; color: #f8fafc; font-size: 12.5px; }
-    .undo-bar.visible { display: flex; }
-    .undo-bar button { margin-top: 0; padding: 4px 10px; font-size: 12px; background: #3b82f6; }
-    .toolbar-row { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
-    .toolbar-row button { margin-top: 0; }
-    .status-note { font-size: 12px; color: #475569; margin-top: 8px; }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VeriTitle OS — Qualia-Style Title Search & Typing Workspace</title>
+  <link rel="stylesheet" href="styles.css" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
 </head>
 <body>
-  <div id="draftBanner" class="draft-banner">
-    <span id="draftSummary">Saved local draft found.</span>
-    <div style="display:flex; gap:8px;">
-      <button type="button" id="restoreDraftBtn">Restore Draft</button>
-      <button type="button" id="discardDraftBtn" class="danger">Discard Draft</button>
-    </div>
-  </div>
-
-  <div class="bar">
-    <div>WPM: <span id="wpm">0</span></div>
-    <div>Chars Saved: <span id="saved">0</span></div>
-    <div>Rows: <span id="rowCount">0</span></div>
-    <div>Macros: <code>/mtge</code>, <code>/ease</code>, <code>/tax</code> (type + Space)</div>
-  </div>
-
-  <div class="grid">
-    <div class="card">
-      <h3>Reference Record (Sample Deed of Trust)</h3>
-      <p><strong>Inst #:</strong> 2024-008812 | <strong>Recorded:</strong> 03/14/2024</p>
-      <p><strong>Grantor:</strong> MARTINEZ, CARLOS &amp; ELENA</p>
-      <p><strong>Grantee:</strong> SUMMIT HOME LENDING LLC</p>
-      <p><strong>Amount:</strong> $412,500.00</p>
-      <p class="status-note">Drafts auto-save locally. Delete any row and click Undo (or press Ctrl+Z outside inputs) to restore.</p>
-    </div>
-
-    <div class="card">
-      <h3>Rapid Instrument Entry (Ctrl + Enter to Save)</h3>
-      <form id="form">
-        <label for="type">Instrument Type</label>
-        <select id="type">
-          <option>Deed of Trust</option>
-          <option>Warranty Deed</option>
-          <option>Tax Lien</option>
-        </select>
-
-        <label for="inst">Inst #</label>
-        <input id="inst" placeholder="2024-008812" required />
-        <div id="dupAlert" class="dup-alert" role="alert">
-          <span id="dupText"></span>
-          <div style="margin-top:6px;">
-            <button type="button" id="allowDupBtn" class="small secondary">Allow Duplicate Anyway</button>
-          </div>
+  <div class="app-layout">
+    <!-- Left Navigation Rail -->
+    <aside class="nav-rail">
+      <div class="brand-header">
+        <div class="brand-mark">VT</div>
+        <div>
+          <div class="brand-title">VeriTitle OS</div>
+          <div class="brand-subtitle">Title Production &amp; Closing</div>
         </div>
-
-        <label for="grantor">Grantor (Auto-Uppercase)</label>
-        <input id="grantor" placeholder="MARTINEZ, CARLOS & ELENA" required />
-
-        <label for="notes">Notes / Schedule B (/mtge, /ease, /tax + Space)</label>
-        <input id="notes" placeholder="Type /mtge then press Space..." />
-
-        <div class="toolbar-row">
-          <button type="submit">Add to Chain</button>
-          <div style="display:flex; gap:8px;">
-            <button type="button" id="exportCsvBtn" class="secondary">Export CSV</button>
-            <button type="button" id="exportJsonBtn" class="secondary">Export JSON</button>
-          </div>
-        </div>
-      </form>
-
-      <div id="saveStatus" class="status-note">Draft state: Ready</div>
-
-      <div id="undoBar" class="undo-bar" aria-live="polite">
-        <span id="undoText">Row deleted.</span>
-        <button type="button" id="undoDeleteBtn">Undo Delete</button>
       </div>
 
-      <table>
-        <thead>
-          <tr>
-            <th>Inst #</th>
-            <th>Type</th>
-            <th>Grantor</th>
-            <th>Notes / Requirement</th>
-            <th>Action</th>
-          </tr>
-        </thead>
-        <tbody id="rows"></tbody>
-      </table>
+      <div class="rail-group">
+        <div class="rail-heading">OPEN TITLE ORDERS</div>
+        <div id="orderNavList" class="order-nav-list"></div>
+      </div>
+
+      <div class="rail-group">
+        <div class="rail-heading">TYPING MACROS (TYPE + SPACE)</div>
+        <div class="macro-panel">
+          <div class="macro-item"><code>/warr</code><span>General Warranty</span></div>
+          <div class="macro-item"><code>/mtge</code><span>Deed of Trust Payoff</span></div>
+          <div class="macro-item"><code>/lien</code><span>Tax / Muni Lien</span></div>
+          <div class="macro-item"><code>/ease</code><span>Utility Easement</span></div>
+          <div class="macro-item"><code>/tax</code><span>2026 Tax Exception</span></div>
+          <div class="macro-item"><code>/lot</code><span>Plat Legal Desc.</span></div>
+        </div>
+      </div>
+
+      <div class="rail-bottom">
+        <button type="button" id="btnExportCsv" class="rail-btn">Export Chain CSV</button>
+        <button type="button" id="btnExportJson" class="rail-btn">Export Order JSON</button>
+        <button type="button" id="btnResetAll" class="rail-btn rail-btn-muted">Reset Sample Data</button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <div class="workspace-shell">
+      <!-- Top Order Header -->
+      <header class="order-topbar">
+        <div class="order-identity">
+          <div class="order-id-line">
+            <span id="topOrderCode" class="pill-order">VT-2026-4102</span>
+            <h1 id="topPropertyAddr" class="property-heading">418 Oakridge Boulevard, Plano, TX 75024</h1>
+          </div>
+          <div class="order-details-line">
+            <span>Parcel ID: <strong id="topParcelId">R-8841-002-014</strong></span>
+            <span class="dot">•</span>
+            <span>Jurisdiction: <strong id="topCounty">Collin County, TX</strong></span>
+            <span class="dot">•</span>
+            <span>Proposed Insured: <strong id="topBuyer">Vanguard Realty Partners LLC</strong></span>
+          </div>
+        </div>
+
+        <!-- Qualia Workflow Stage Stepper -->
+        <div class="workflow-stepper" id="workflowStepper">
+          <button type="button" class="step-btn active" data-stage="Title Search">Title Search</button>
+          <button type="button" class="step-btn" data-stage="Examination">Examination</button>
+          <button type="button" class="step-btn" data-stage="Commitment">Commitment</button>
+          <button type="button" class="step-btn" data-stage="Clear to Close">Clear to Close</button>
+        </div>
+
+        <!-- Live Typing Telemetry -->
+        <div class="speed-strip">
+          <div class="speed-box">
+            <span id="liveWpm" class="speed-num">0</span>
+            <span class="speed-label">WPM</span>
+          </div>
+          <div class="speed-box">
+            <span id="liveCharsSaved" class="speed-num teal-text">0</span>
+            <span class="speed-label">Chars Saved</span>
+          </div>
+        </div>
+      </header>
+
+      <!-- Workspace Sub-Navigation -->
+      <div class="sub-tabs">
+        <button type="button" class="sub-tab active" data-view="typing">
+          1. Split Document &amp; Rapid Typing <kbd>Alt+Q</kbd>
+        </button>
+        <button type="button" class="sub-tab" data-view="legal">
+          2. Legal Description &amp; Schedule B <kbd>Alt+W</kbd>
+        </button>
+        <button type="button" class="sub-tab" data-view="commitment">
+          3. ALTA Title Commitment Preview <kbd>Alt+E</kbd>
+        </button>
+      </div>
+
+      <!-- VIEW 1: Clear Split Typing Workspace -->
+      <main id="view-typing" class="split-workbench active">
+        <!-- Left: Clean County Recorder Image Viewer -->
+        <section class="doc-viewer-pane">
+          <div class="section-bar">
+            <div>
+              <span class="section-title">Recorded Instrument Image</span>
+              <span class="section-sub">Switch: Alt+1 / Alt+2 / Alt+3</span>
+            </div>
+            <div id="docSelectorTabs" class="doc-pills"></div>
+          </div>
+
+          <div class="doc-scroll-area">
+            <article id="recorderDocumentCard" class="recorder-paper"></article>
+          </div>
+        </section>
+
+        <!-- Right: Ultra-Clear Typing Form + Chain Table -->
+        <section class="typing-pane">
+          <div class="section-bar">
+            <div>
+              <span class="section-title">Instrument Abstracting Form</span>
+              <span class="section-sub">Press <strong>Ctrl + Enter</strong> to commit row</span>
+            </div>
+            <button type="button" id="btnOcrAssist" class="btn-ocr" title="Auto-fill from active document (Alt+O)">
+              Auto-Fill from Doc (Alt+O)
+            </button>
+          </div>
+
+          <form id="abstractForm" class="clear-form" autocomplete="off">
+            <div class="row-3">
+              <div class="input-group">
+                <label for="inpType">Instrument Type</label>
+                <select id="inpType">
+                  <option value="General Warranty Deed">General Warranty Deed</option>
+                  <option value="Special Warranty Deed">Special Warranty Deed</option>
+                  <option value="Deed of Trust">Deed of Trust / Mortgage</option>
+                  <option value="Tax / Municipal Lien">Tax / Municipal Lien</option>
+                  <option value="Utility Easement">Utility Easement</option>
+                  <option value="Release of Lien">Release of Lien</option>
+                </select>
+              </div>
+
+              <div class="input-group">
+                <label for="inpInstNo">Instrument / Book-Page #</label>
+                <input id="inpInstNo" type="text" placeholder="e.g. 2022-009481" required />
+              </div>
+
+              <div class="input-group">
+                <label for="inpStatus">Chain Status</label>
+                <select id="inpStatus">
+                  <option value="Open / Active">Open / Active</option>
+                  <option value="Vested">Vested Owner</option>
+                  <option value="Released">Released / Prior</option>
+                </select>
+              </div>
+            </div>
+
+            <div id="dupWarningBox" class="inline-warning hidden">
+              <span id="dupWarningText"></span>
+              <button type="button" id="btnConfirmDup" class="btn-tiny">Allow Duplicate</button>
+            </div>
+
+            <div class="row-3">
+              <div class="input-group">
+                <label for="inpDated">Dated (MM/DD/YYYY)</label>
+                <input id="inpDated" type="text" placeholder="04/12/2022" maxlength="10" required />
+              </div>
+
+              <div class="input-group">
+                <label for="inpRecorded">Recorded (MM/DD/YYYY)</label>
+                <input id="inpRecorded" type="text" placeholder="04/15/2022" maxlength="10" required />
+              </div>
+
+              <div class="input-group">
+                <label for="inpAmount">Consideration / Principal ($)</label>
+                <input id="inpAmount" type="text" placeholder="540,000.00" />
+              </div>
+            </div>
+
+            <div class="row-2">
+              <div class="input-group">
+                <label for="inpGrantor">Grantor / Borrower (Auto-Caps)</label>
+                <input id="inpGrantor" type="text" placeholder="BROOKS, DANIEL & HANNAH" required />
+              </div>
+
+              <div class="input-group">
+                <label for="inpGrantee">Grantee / Beneficiary (Auto-Caps)</label>
+                <input id="inpGrantee" type="text" placeholder="LONE STAR NATIONAL BANK" required />
+              </div>
+            </div>
+
+            <div class="input-group">
+              <label for="inpNotes">Examiner Notes &amp; Schedule B Clause (Type <code>/mtge</code>, <code>/warr</code>, <code>/lien</code> + Space)</label>
+              <input id="inpNotes" type="text" class="macro-field" placeholder="Start typing notes or a /macro + Space..." />
+            </div>
+
+            <div class="form-footer-bar">
+              <span class="hint-text">Auto-saved locally • <kbd>Tab</kbd> next field • <kbd>Ctrl+Enter</kbd> commit</span>
+              <button type="submit" class="btn-submit">Commit to Chain of Title</button>
+            </div>
+          </form>
+
+          <!-- Undo Bar -->
+          <div id="undoToastBar" class="undo-strip hidden">
+            <span id="undoMessage">Removed instrument from chain.</span>
+            <button type="button" id="btnUndoRemove" class="btn-tiny-light">Undo Delete</button>
+          </div>
+
+          <!-- Chain of Title Table -->
+          <div class="chain-box">
+            <div class="chain-box-header">
+              <h2>Abstracted Chain of Title (<span id="chainTotalCount">0</span>)</h2>
+              <span>Click any status badge to cycle state</span>
+            </div>
+            <div class="table-container">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Recorded</th>
+                    <th>Instrument</th>
+                    <th>Inst. #</th>
+                    <th>Grantor → Grantee</th>
+                    <th>Amount</th>
+                    <th>Status</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody id="chainRowsBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <!-- VIEW 2: Legal Description & Schedule B -->
+      <main id="view-legal" class="single-workbench">
+        <div class="cards-2col">
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Schedule A — Legal Description</h2>
+              <span class="tag-teal">Type <code>/lot</code> + Space</span>
+            </div>
+            <p class="surface-desc">Enter or expand the full metes &amp; bounds or recorded subdivision plat description.</p>
+            <textarea id="txtLegalDesc" class="clear-textarea macro-field" rows="9" placeholder="Type /lot + Space to insert recorded plat description..."></textarea>
+          </div>
+
+          <div class="surface-card">
+            <div class="surface-card-head">
+              <h2>Schedule B-II — Exceptions from Coverage</h2>
+              <span class="tag-teal">Type <code>/ease</code> or <code>/tax</code> + Space</span>
+            </div>
+            <p class="surface-desc">Add exceptions that flow directly into Schedule B-II of the Title Commitment.</p>
+            <textarea id="txtNewException" class="clear-textarea macro-field" rows="4" placeholder="Type /ease + Space or /tax + Space..."></textarea>
+            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
+              <button type="button" id="btnAddException" class="btn-submit">Add Schedule B-II Exception</button>
+            </div>
+            <ul id="exceptionItemsList" class="exc-list"></ul>
+          </div>
+        </div>
+      </main>
+
+      <!-- VIEW 3: Live ALTA Title Commitment -->
+      <main id="view-commitment" class="single-workbench">
+        <div class="commitment-bar">
+          <div>
+            <h2>ALTA Commitment for Title Insurance (Live Output)</h2>
+            <p>Automatically compiles vesting ownership, open Schedule B-I payoff requirements, and Schedule B-II exceptions.</p>
+          </div>
+          <button type="button" id="btnPrintDoc" class="btn-submit">Print / Save PDF</button>
+        </div>
+        <div id="commitmentSheet" class="commitment-doc"></div>
+      </main>
     </div>
   </div>
 
-  <script>
-    const STORAGE_KEY = "title_typing_sandbox_draft_v2";
-    const MACROS = {
-      "/mtge": "Payoff and release of Deed of Trust required prior to closing.",
-      "/ease": "Subject to recorded utility and drainage easements.",
-      "/tax": "Subject to current year taxes not yet due and payable."
-    };
+  <div id="floatingToast" class="floating-toast"></div>
 
-    let saved = 0;
-    let hits = [];
-    let chainItems = [];
-    let deletedStack = []; // { item, index }
-    let allowDuplicateInst = "";
-
-    const wpmEl = document.getElementById("wpm");
-    const savedEl = document.getElementById("saved");
-    const rowCountEl = document.getElementById("rowCount");
-    const rowsEl = document.getElementById("rows");
-    const draftBanner = document.getElementById("draftBanner");
-    const draftSummary = document.getElementById("draftSummary");
-    const saveStatus = document.getElementById("saveStatus");
-    const dupAlert = document.getElementById("dupAlert");
-    const dupText = document.getElementById("dupText");
-    const undoBar = document.getElementById("undoBar");
-    const undoText = document.getElementById("undoText");
-
-    const typeEl = document.getElementById("type");
-    const instEl = document.getElementById("inst");
-    const grantorEl = document.getElementById("grantor");
-    const notesEl = document.getElementById("notes");
-    const form = document.getElementById("form");
-
-    function findDuplicateInst(instVal) {
-      const normalized = (instVal || "").trim().toUpperCase();
-      if (!normalized) return null;
-      return chainItems.find(item => item.inst.toUpperCase() === normalized) || null;
-    }
-
-    function updateDuplicateWarning() {
-      const normalized = instEl.value.trim().toUpperCase();
-      if (allowDuplicateInst && allowDuplicateInst !== normalized) {
-        allowDuplicateInst = "";
-      }
-      const match = findDuplicateInst(normalized);
-      if (match && allowDuplicateInst !== normalized) {
-        instEl.classList.add("warn-input");
-        dupText.textContent = `Warning: Instrument # "${normalized}" already exists in the chain (${match.type} — ${match.grantor}).`;
-        dupAlert.classList.add("visible");
-        return true;
-      }
-      instEl.classList.remove("warn-input");
-      dupAlert.classList.remove("visible");
-      return false;
-    }
-
-    document.getElementById("allowDupBtn").addEventListener("click", () => {
-      allowDuplicateInst = instEl.value.trim().toUpperCase();
-      dupAlert.classList.remove("visible");
-      instEl.classList.remove("warn-input");
-    });
-
-    function updateUndoBar() {
-      if (deletedStack.length === 0) {
-        undoBar.classList.remove("visible");
-        return;
-      }
-      const top = deletedStack[deletedStack.length - 1];
-      undoText.textContent = `Deleted ${top.item.type} (#${top.item.inst}).`;
-      undoBar.classList.add("visible");
-    }
-
-    function deleteRowAt(index) {
-      if (index < 0 || index >= chainItems.length) return;
-      const [removed] = chainItems.splice(index, 1);
-      deletedStack.push({ item: removed, index });
-      renderTable();
-      updateDuplicateWarning();
-      updateUndoBar();
-      persistDraft();
-    }
-
-    function undoLastDelete() {
-      if (deletedStack.length === 0) return;
-      const entry = deletedStack.pop();
-      const targetIdx = Math.min(Math.max(entry.index, 0), chainItems.length);
-      chainItems.splice(targetIdx, 0, entry.item);
-      renderTable();
-      updateDuplicateWarning();
-      updateUndoBar();
-      persistDraft();
-      saveStatus.textContent = `Restored ${entry.item.type} (#${entry.item.inst}).`;
-    }
-
-    document.getElementById("undoDeleteBtn").addEventListener("click", undoLastDelete);
-
-    function renderTable() {
-      rowsEl.innerHTML = "";
-      chainItems.forEach((item, idx) => {
-        const tr = document.createElement("tr");
-        const tdInst = document.createElement("td");
-        const tdType = document.createElement("td");
-        const tdGrantor = document.createElement("td");
-        const tdNotes = document.createElement("td");
-        const tdAction = document.createElement("td");
-
-        tdInst.textContent = item.inst;
-        tdType.textContent = item.type;
-        tdGrantor.textContent = item.grantor;
-        tdNotes.textContent = item.notes;
-
-        const delBtn = document.createElement("button");
-        delBtn.type = "button";
-        delBtn.textContent = "Delete";
-        delBtn.className = "small danger";
-        delBtn.addEventListener("click", () => deleteRowAt(idx));
-        tdAction.appendChild(delBtn);
-
-        tr.append(tdInst, tdType, tdGrantor, tdNotes, tdAction);
-        rowsEl.appendChild(tr);
-      });
-      rowCountEl.textContent = String(chainItems.length);
-      savedEl.textContent = String(saved);
-    }
-
-    function persistDraft() {
-      const payload = {
-        updatedAt: new Date().toISOString(),
-        savedChars: saved,
-        form: {
-          type: typeEl.value,
-          inst: instEl.value,
-          grantor: grantorEl.value,
-          notes: notesEl.value
-        },
-        items: chainItems,
-        deletedStack
-      };
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
-        const timeStr = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit", second: "2-digit" });
-        saveStatus.textContent = `Draft auto-saved locally at ${timeStr}`;
-      } catch (err) {
-        saveStatus.textContent = "Could not save draft to localStorage.";
-      }
-    }
-
-    function readStoredDraft() {
-      try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return null;
-        return JSON.parse(raw);
-      } catch (err) {
-        return null;
-      }
-    }
-
-    function applyDraft(draft) {
-      if (!draft) return;
-      saved = Number(draft.savedChars) || 0;
-      chainItems = Array.isArray(draft.items) ? draft.items : [];
-      deletedStack = Array.isArray(draft.deletedStack) ? draft.deletedStack : [];
-      if (draft.form) {
-        typeEl.value = draft.form.type || "Deed of Trust";
-        instEl.value = draft.form.inst || "";
-        grantorEl.value = draft.form.grantor || "";
-        notesEl.value = draft.form.notes || "";
-      }
-      renderTable();
-      updateDuplicateWarning();
-      updateUndoBar();
-      draftBanner.classList.remove("visible");
-      saveStatus.textContent = `Restored draft (${chainItems.length} row(s))`;
-    }
-
-    function checkExistingDraft() {
-      const draft = readStoredDraft();
-      if (!draft) return;
-      const count = Array.isArray(draft.items) ? draft.items.length : 0;
-      const hasFormText = Boolean(draft.form && (draft.form.inst || draft.form.grantor || draft.form.notes));
-      if (count > 0 || hasFormText || (draft.savedChars || 0) > 0) {
-        draftSummary.textContent = `Local draft found: ${count} chain row(s)${hasFormText ? " + unsaved form fields" : ""}.`;
-        draftBanner.classList.add("visible");
-      }
-    }
-
-    document.getElementById("restoreDraftBtn").addEventListener("click", () => {
-      applyDraft(readStoredDraft());
-    });
-
-    document.getElementById("discardDraftBtn").addEventListener("click", () => {
-      localStorage.removeItem(STORAGE_KEY);
-      draftBanner.classList.remove("visible");
-      saveStatus.textContent = "Local draft discarded.";
-    });
-
-    function csvEscape(val) {
-      const str = String(val ?? "");
-      return `"${str.replace(/"/g, '""')}"`;
-    }
-
-    function downloadFile(filename, content, mimeType) {
-      const blob = new Blob([content], { type: mimeType });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement("a");
-      a.href = url;
-      a.download = filename;
-      document.body.appendChild(a);
-      a.click();
-      a.remove();
-      URL.revokeObjectURL(url);
-    }
-
-    document.getElementById("exportCsvBtn").addEventListener("click", () => {
-      if (chainItems.length === 0) {
-        alert("Add at least one row to the chain before exporting CSV.");
-        return;
-      }
-      const header = ["Instrument #", "Instrument Type", "Grantor", "Notes / Requirement"].map(csvEscape).join(",");
-      const lines = chainItems.map(r => [r.inst, r.type, r.grantor, r.notes].map(csvEscape).join(","));
-      downloadFile("chain-of-title.csv", [header, ...lines].join("\n"), "text/csv;charset=utf-8;");
-    });
-
-    document.getElementById("exportJsonBtn").addEventListener("click", () => {
-      if (chainItems.length === 0) {
-        alert("Add at least one row to the chain before exporting JSON.");
-        return;
-      }
-      const exportPayload = {
-        exportedAt: new Date().toISOString(),
-        totalRows: chainItems.length,
-        charsSaved: saved,
-        items: chainItems
-      };
-      downloadFile("chain-of-title.json", JSON.stringify(exportPayload, null, 2), "application/json");
-    });
-
-    document.addEventListener("keydown", (e) => {
-      if (e.key.length === 1 && !e.ctrlKey && !e.metaKey) {
-        const now = Date.now();
-        hits.push(now);
-        hits = hits.filter(t => now - t < 15000);
-        wpmEl.textContent = Math.round((hits.length / 5) * 4);
-      }
-      const activeTag = document.activeElement ? document.activeElement.tagName : "";
-      const isTypingField = activeTag === "INPUT" || activeTag === "TEXTAREA" || activeTag === "SELECT";
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !isTypingField && deletedStack.length > 0) {
-        e.preventDefault();
-        undoLastDelete();
-      }
-    });
-
-    instEl.addEventListener("input", () => {
-      updateDuplicateWarning();
-      persistDraft();
-    });
-
-    notesEl.addEventListener("keyup", (e) => {
-      if (e.key !== " ") return;
-      for (const [k, v] of Object.entries(MACROS)) {
-        const re = new RegExp(`(^|\\s)${k}\\s$`);
-        if (re.test(notesEl.value)) {
-          notesEl.value = notesEl.value.replace(re, `$1${v} `);
-          saved += v.length - k.length;
-          savedEl.textContent = String(saved);
-          persistDraft();
-        }
-      }
-    });
-
-    [typeEl, grantorEl, notesEl].forEach(el => {
-      el.addEventListener("input", persistDraft);
-      el.addEventListener("change", persistDraft);
-    });
-
-    [instEl, grantorEl].forEach(el => {
-      el.addEventListener("blur", () => {
-        el.value = el.value.toUpperCase();
-        if (el === instEl) updateDuplicateWarning();
-        persistDraft();
-      });
-    });
-
-    form.addEventListener("keydown", (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-        e.preventDefault();
-        form.requestSubmit();
-      }
-    });
-
-    form.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const normalizedInst = instEl.value.trim().toUpperCase();
-      if (updateDuplicateWarning()) {
-        instEl.focus();
-        return;
-      }
-      const entry = {
-        inst: normalizedInst,
-        type: typeEl.value,
-        grantor: grantorEl.value.trim().toUpperCase(),
-        notes: notesEl.value.trim()
-      };
-      chainItems.push(entry);
-      allowDuplicateInst = "";
-      renderTable();
-      form.reset();
-      updateDuplicateWarning();
-      persistDraft();
-      instEl.focus();
-    });
-
-    checkExistingDraft();
-  </script>
+  <script src="app.js"></script>
 </body>
 </html>
-
