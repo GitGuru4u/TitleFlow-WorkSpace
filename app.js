@@ -1,584 +1,521 @@
+const STORAGE_KEY = "verititle_qualia_orders_v1";
+const SAVED_CHARS_KEY = "verititle_saved_chars_v1";
+
 const MACROS = {
-  "/warr": "General Warranty Deed conveying fee simple title, free and clear of all encumbrances except standard easements and current taxes not yet due and payable.",
-  "/mtge": "Payoff, release, and satisfaction of record of that certain Deed of Trust / Mortgage, together with any accrued interest, late charges, and reconveyance fees.",
-  "/lien": "Payment, release, and discharge of record of that certain Municipal / Tax Lien filed against the subject property prior to policy issuance.",
-  "/ease": "Ten (10) foot public utility and drainage easement along the rear lot line as shown on the recorded subdivision plat.",
+  "/warr": "General Warranty Deed conveying fee simple title, free and clear of all encumbrances except recorded easements and current year taxes not yet due and payable.",
+  "/mtge": "Payoff, release, and satisfaction of record of that certain Deed of Trust / Mortgage, together with accrued interest and reconveyance fees.",
+  "/lien": "Payment, release, and discharge of record of that certain Tax / Municipal Lien prior to policy issuance.",
+  "/ease": "Ten (10) foot utility and drainage easement along the rear lot line as dedicated on the recorded subdivision plat.",
   "/tax": "Standby fees, taxes, and assessments by any taxing authority for the year 2026 and subsequent years, a lien not yet due and payable.",
-  "/lot": "Lot 14, Block B, EVERGREEN ESTATES SECTION TWO, a subdivision in Travis County, Texas, according to the map or plat thereof recorded in Volume 88, Page 142, Plat Records of Travis County, Texas."
+  "/lot": "Lot 14, Block C, OAKRIDGE ESTATES PHASE III, an addition to the City of Plano, Collin County, Texas, according to the plat recorded in Cabinet P, Page 218, Map Records of Collin County, Texas."
 };
 
-const INITIAL_ORDERS = [
+const DEFAULT_ORDERS = [
   {
-    id: "ORD-2026-8841",
-    address: "742 Evergreen Terrace, Austin, TX 78701",
-    apn: "02-1409-0812-0000",
-    county: "Travis County, TX",
-    buyer: "APEX MERIDIAN HOLDINGS LLC",
-    stage: "Search",
-    legalDesc: "Lot 14, Block B, EVERGREEN ESTATES SECTION TWO, a subdivision in Travis County, Texas, according to the map or plat thereof recorded in Volume 88, Page 142, Plat Records of Travis County, Texas.",
+    code: "VT-2026-4102",
+    address: "418 Oakridge Boulevard, Plano, TX 75024",
+    parcelId: "R-8841-002-014",
+    county: "Collin County, TX",
+    buyer: "VANGUARD REALTY PARTNERS LLC",
+    stage: "Title Search",
+    legalDesc: "Lot 14, Block C, OAKRIDGE ESTATES PHASE III, an addition to the City of Plano, Collin County, Texas, according to the plat recorded in Cabinet P, Page 218, Map Records of Collin County, Texas.",
     exceptions: [
-      "Rights of parties in possession under unrecorded leases, if any.",
-      "Ten (10) foot public utility and drainage easement along the rear lot line as shown on the recorded subdivision plat."
+      "Rights of parties in possession under unrecorded residential leases, if any.",
+      "Ten (10) foot utility and drainage easement along the rear lot line as dedicated on the recorded subdivision plat."
     ],
-    documents: [
+    docs: [
       {
-        label: "Doc 1: Warranty Deed",
-        instNo: "2021-004912",
-        type: "Warranty Deed",
-        dated: "05/14/2021",
-        recorded: "05/18/2021",
-        amount: "485,000.00",
-        grantor: "HENDERSON, ARTHUR & CLAIRE",
-        grantee: "SMITH, ROBERT & JANE",
+        tab: "Doc 1: Warranty Deed",
+        instNo: "2022-009480",
+        type: "General Warranty Deed",
+        dated: "04/12/2022",
+        recorded: "04/15/2022",
+        amount: "540,000.00",
+        grantor: "MERCER, JONATHAN & GRACE",
+        grantee: "BROOKS, DANIEL & HANNAH",
         status: "Vested",
-        notes: "Vesting deed into current record owners.",
+        notes: "Current vesting deed into record owners.",
         html: `
-          <div class="stamp-box">TRAVIS COUNTY CLERK • RECORDED<br/>INST #: 2021-004912 | DATE: 05/18/2021 10:14 AM</div>
+          <div class="recorder-stamp">COLLIN COUNTY CLERK • OFFICIAL PUBLIC RECORDS<br/>INST #: 2022-009480 | RECORDED: 04/15/2022 11:08 AM</div>
           <h4>General Warranty Deed</h4>
-          <p><strong>STATE OF TEXAS, COUNTY OF TRAVIS</strong></p>
-          <p>KNOW ALL MEN BY THESE PRESENTS: That <strong>ARTHUR HENDERSON AND CLAIRE HENDERSON</strong> ("Grantor"), for and in consideration of the sum of <strong>$485,000.00</strong>, have GRANTED, SOLD, AND CONVEYED unto <strong>ROBERT SMITH AND JANE SMITH</strong> ("Grantee"), whose mailing address is 742 Evergreen Terrace, Austin, TX 78701, the following described real property:</p>
-          <p><em>Lot 14, Block B, EVERGREEN ESTATES SECTION TWO, according to the plat recorded in Volume 88, Page 142, Plat Records of Travis County, Texas.</em></p>
-          <p>EXECUTED this <strong>14th day of May, 2021</strong>.</p>
+          <p><strong>GRANTOR:</strong> JONATHAN MERCER AND GRACE MERCER</p>
+          <p><strong>GRANTEE:</strong> DANIEL BROOKS AND HANNAH BROOKS</p>
+          <p><strong>CONSIDERATION:</strong> $540,000.00 | <strong>DATED:</strong> April 12, 2022</p>
+          <p><strong>PROPERTY:</strong> Lot 14, Block C, OAKRIDGE ESTATES PHASE III, City of Plano, Collin County, Texas (418 Oakridge Boulevard).</p>
         `
       },
       {
-        label: "Doc 2: Deed of Trust",
-        instNo: "2021-004913",
+        tab: "Doc 2: Deed of Trust",
+        instNo: "2022-009481",
         type: "Deed of Trust",
-        dated: "05/14/2021",
-        recorded: "05/18/2021",
-        amount: "388,000.00",
-        grantor: "SMITH, ROBERT & JANE",
-        grantee: "FIRST NATIONAL BANK OF TEXAS",
+        dated: "04/12/2022",
+        recorded: "04/15/2022",
+        amount: "432,000.00",
+        grantor: "BROOKS, DANIEL & HANNAH",
+        grantee: "LONE STAR NATIONAL BANK",
         status: "Open / Active",
-        notes: "Purchase money first lien Deed of Trust — requires payoff at closing.",
+        notes: "First lien purchase money Deed of Trust — payoff required.",
         html: `
-          <div class="stamp-box">TRAVIS COUNTY CLERK • RECORDED<br/>INST #: 2021-004913 | DATE: 05/18/2021 10:15 AM</div>
-          <h4>Deed of Trust (Purchase Money)</h4>
-          <p><strong>DATED:</strong> May 14, 2021</p>
-          <p><strong>BORROWER (GRANTOR):</strong> ROBERT SMITH AND JANE SMITH</p>
-          <p><strong>LENDER (BENEFICIARY):</strong> FIRST NATIONAL BANK OF TEXAS</p>
-          <p><strong>PRINCIPAL AMOUNT:</strong> $388,000.00, maturing June 1, 2051.</p>
-          <p><strong>PROPERTY:</strong> Lot 14, Block B, EVERGREEN ESTATES SECTION TWO (742 Evergreen Terrace, Austin, TX 78701).</p>
+          <div class="recorder-stamp">COLLIN COUNTY CLERK • OFFICIAL PUBLIC RECORDS<br/>INST #: 2022-009481 | RECORDED: 04/15/2022 11:09 AM</div>
+          <h4>Deed of Trust</h4>
+          <p><strong>BORROWER:</strong> DANIEL BROOKS AND HANNAH BROOKS</p>
+          <p><strong>LENDER:</strong> LONE STAR NATIONAL BANK</p>
+          <p><strong>PRINCIPAL:</strong> $432,000.00 | <strong>DATED:</strong> April 12, 2022</p>
+          <p><strong>SECURITY:</strong> Lot 14, Block C, OAKRIDGE ESTATES PHASE III, Collin County, Texas.</p>
         `
       },
       {
-        label: "Doc 3: Tax Lien",
-        instNo: "2024-011042",
-        type: "Municipal Tax Lien",
-        dated: "11/02/2024",
-        recorded: "11/06/2024",
-        amount: "4,215.50",
-        grantor: "SMITH, ROBERT & JANE",
-        grantee: "CITY OF AUSTIN CODE ENFORCEMENT",
+        tab: "Doc 3: Tax Lien",
+        instNo: "2025-003119",
+        type: "Tax / Municipal Lien",
+        dated: "09/18/2025",
+        recorded: "09/22/2025",
+        amount: "3,180.00",
+        grantor: "BROOKS, DANIEL & HANNAH",
+        grantee: "CITY OF PLANO MUNICIPAL SERVICES",
         status: "Open / Active",
-        notes: "Unpaid municipal assessment lien — must be cleared prior to policy issuance.",
+        notes: "Municipal assessment lien — requires release prior to closing.",
         html: `
-          <div class="stamp-box">TRAVIS COUNTY CLERK • RECORDED<br/>INST #: 2024-011042 | DATE: 11/06/2024 02:41 PM</div>
-          <h4>Notice of Municipal Assessment & Tax Lien</h4>
-          <p><strong>CLAIMANT:</strong> CITY OF AUSTIN CODE ENFORCEMENT</p>
-          <p><strong>PROPERTY OWNER:</strong> ROBERT SMITH AND JANE SMITH</p>
-          <p><strong>ASSESSMENT DATE:</strong> November 2, 2024 | <strong>AMOUNT DUE:</strong> $4,215.50 plus statutory interest.</p>
-          <p>Notice is hereby given that the City of Austin claims a statutory lien against Lot 14, Block B, Evergreen Estates Section Two.</p>
+          <div class="recorder-stamp">COLLIN COUNTY CLERK • OFFICIAL PUBLIC RECORDS<br/>INST #: 2025-003119 | RECORDED: 09/22/2025 03:20 PM</div>
+          <h4>Notice of Municipal Assessment Lien</h4>
+          <p><strong>CLAIMANT:</strong> CITY OF PLANO MUNICIPAL SERVICES</p>
+          <p><strong>OWNER:</strong> DANIEL BROOKS AND HANNAH BROOKS</p>
+          <p><strong>AMOUNT DUE:</strong> $3,180.00 | <strong>DATED:</strong> September 18, 2025</p>
+          <p>Statutory lien claimed against Lot 14, Block C, Oakridge Estates Phase III.</p>
         `
       }
     ],
     chain: [
       {
-        id: 1,
-        type: "Warranty Deed",
-        instNo: "2021-004912",
-        dated: "05/14/2021",
-        recorded: "05/18/2021",
-        amount: "485,000.00",
-        grantor: "HENDERSON, ARTHUR & CLAIRE",
-        grantee: "SMITH, ROBERT & JANE",
+        id: 101,
+        type: "General Warranty Deed",
+        instNo: "2022-009480",
+        dated: "04/12/2022",
+        recorded: "04/15/2022",
+        amount: "540,000.00",
+        grantor: "MERCER, JONATHAN & GRACE",
+        grantee: "BROOKS, DANIEL & HANNAH",
         status: "Vested",
-        notes: "Vesting deed into current record owners."
+        notes: "Current vesting deed into record owners."
       }
     ]
   },
   {
-    id: "ORD-2026-8849",
-    address: "1908 Congress Ave, Suite 400, Austin, TX 78704",
-    apn: "01-0815-0304-0000",
-    county: "Travis County, TX",
-    buyer: "LONE STAR VENTURES LP",
-    stage: "Exam",
-    legalDesc: "Lot 3, Block 12, ORIGINAL CITY OF AUSTIN, Travis County, Texas, according to the official map on file in the General Land Office of the State of Texas.",
+    code: "VT-2026-4118",
+    address: "920 Legacy Drive, Suite 210, Frisco, TX 75034",
+    parcelId: "R-9920-011-004",
+    county: "Collin County, TX",
+    buyer: "NORTHSTAR COMMERCIAL HOLDINGS",
+    stage: "Examination",
+    legalDesc: "Lot 4, Block A, LEGACY TOWN CENTER NORTH, City of Frisco, Collin County, Texas, recorded in Volume 2018, Page 412, Plat Records of Collin County, Texas.",
     exceptions: [
       "Standby fees, taxes, and assessments by any taxing authority for the year 2026 and subsequent years, a lien not yet due and payable."
     ],
-    documents: [
+    docs: [
       {
-        label: "Doc 1: Special Warranty Deed",
-        instNo: "2019-118204",
+        tab: "Doc 1: Special Warranty Deed",
+        instNo: "2020-044102",
         type: "Special Warranty Deed",
-        dated: "08/20/2019",
-        recorded: "08/22/2019",
-        amount: "1,250,000.00",
-        grantor: "CAPITAL CORE PROPERTIES INC",
-        grantee: "SOUTH CONGRESS INVESTORS LLC",
+        dated: "07/10/2020",
+        recorded: "07/14/2020",
+        amount: "1,480,000.00",
+        grantor: "FRISCO GATEWAY DEVELOPERS LP",
+        grantee: "LEGACY OFFICE VENTURES LLC",
         status: "Vested",
-        notes: "Current vesting instrument.",
+        notes: "Current record owner vesting deed.",
         html: `
-          <div class="stamp-box">TRAVIS COUNTY CLERK • RECORDED<br/>INST #: 2019-118204 | DATE: 08/22/2019 09:05 AM</div>
+          <div class="recorder-stamp">COLLIN COUNTY CLERK • OFFICIAL PUBLIC RECORDS<br/>INST #: 2020-044102 | RECORDED: 07/14/2020 10:02 AM</div>
           <h4>Special Warranty Deed</h4>
-          <p><strong>GRANTOR:</strong> CAPITAL CORE PROPERTIES INC</p>
-          <p><strong>GRANTEE:</strong> SOUTH CONGRESS INVESTORS LLC</p>
-          <p><strong>CONSIDERATION:</strong> $1,250,000.00 | <strong>DATED:</strong> August 20, 2019</p>
-          <p><strong>LEGAL:</strong> Lot 3, Block 12, ORIGINAL CITY OF AUSTIN, Travis County, Texas.</p>
+          <p><strong>GRANTOR:</strong> FRISCO GATEWAY DEVELOPERS LP</p>
+          <p><strong>GRANTEE:</strong> LEGACY OFFICE VENTURES LLC</p>
+          <p><strong>CONSIDERATION:</strong> $1,480,000.00 | <strong>DATED:</strong> July 10, 2020</p>
+          <p><strong>LEGAL:</strong> Lot 4, Block A, LEGACY TOWN CENTER NORTH, Frisco, Collin County, Texas.</p>
         `
       }
     ],
     chain: [
       {
-        id: 1,
+        id: 201,
         type: "Special Warranty Deed",
-        instNo: "2019-118204",
-        dated: "08/20/2019",
-        recorded: "08/22/2019",
-        amount: "1,250,000.00",
-        grantor: "CAPITAL CORE PROPERTIES INC",
-        grantee: "SOUTH CONGRESS INVESTORS LLC",
+        instNo: "2020-044102",
+        dated: "07/10/2020",
+        recorded: "07/14/2020",
+        amount: "1,480,000.00",
+        grantor: "FRISCO GATEWAY DEVELOPERS LP",
+        grantee: "LEGACY OFFICE VENTURES LLC",
         status: "Vested",
-        notes: "Current vesting instrument."
+        notes: "Current record owner vesting deed."
       }
     ]
   }
 ];
 
-// State
-let orders = JSON.parse(localStorage.getItem("titleflow_orders_v1")) || structuredClone(INITIAL_ORDERS);
+let orders = JSON.parse(localStorage.getItem(STORAGE_KEY)) || structuredClone(DEFAULT_ORDERS);
 let activeOrderIdx = 0;
 let activeDocIdx = 0;
-let charsSaved = Number(localStorage.getItem("titleflow_saved_chars") || 0);
-let keystrokeTimestamps = [];
+let savedChars = Number(localStorage.getItem(SAVED_CHARS_KEY) || 0);
+let keyTimestamps = [];
+let removedStack = [];
+let confirmedDupInst = "";
 
-function saveState() {
-  localStorage.setItem("titleflow_orders_v1", JSON.stringify(orders));
-  localStorage.setItem("titleflow_saved_chars", String(charsSaved));
+function persistAll() {
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(orders));
+  localStorage.setItem(SAVED_CHARS_KEY, String(savedChars));
 }
 
-function getActiveOrder() {
+function currentOrder() {
   return orders[activeOrderIdx];
 }
 
-function showToast(msg) {
-  const toast = document.getElementById("toast");
-  toast.textContent = msg;
-  toast.classList.add("show");
-  clearTimeout(toast._timer);
-  toast._timer = setTimeout(() => toast.classList.remove("show"), 2600);
+function toast(message) {
+  const el = document.getElementById("floatingToast");
+  el.textContent = message;
+  el.classList.add("show");
+  clearTimeout(el._t);
+  el._t = setTimeout(() => el.classList.remove("show"), 2500);
 }
 
-// Render Sidebar Orders
-function renderOrderList() {
-  const list = document.getElementById("orderList");
-  list.innerHTML = orders
+function renderNavRail() {
+  const container = document.getElementById("orderNavList");
+  container.innerHTML = orders
     .map(
-      (o, idx) => `
-      <button class="order-item ${idx === activeOrderIdx ? "active" : ""}" data-idx="${idx}">
-        <div class="order-item-top">
-          <span>${o.id}</span>
-          <span>${o.stage}</span>
+      (ord, i) => `
+      <button type="button" class="order-nav-btn ${i === activeOrderIdx ? "active" : ""}" data-ord="${i}">
+        <div class="order-nav-top">
+          <span>${ord.code}</span>
+          <span>${ord.stage}</span>
         </div>
-        <div class="order-item-addr">${o.address}</div>
+        <div class="order-nav-addr">${ord.address}</div>
       </button>
     `
     )
     .join("");
 
-  list.querySelectorAll(".order-item").forEach((btn) => {
+  container.querySelectorAll(".order-nav-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
-      activeOrderIdx = Number(btn.dataset.idx);
+      activeOrderIdx = Number(btn.dataset.ord);
       activeDocIdx = 0;
-      renderAll();
+      removedStack = [];
+      confirmedDupInst = "";
+      renderEverything();
     });
   });
 }
 
-// Render Header & Pipeline
-function renderHeader() {
-  const order = getActiveOrder();
-  document.getElementById("hdrOrderNum").textContent = order.id;
-  document.getElementById("hdrAddress").textContent = order.address;
-  document.getElementById("hdrApn").textContent = order.apn;
-  document.getElementById("hdrCounty").textContent = order.county;
-  document.getElementById("hdrBuyer").textContent = order.buyer;
-  document.getElementById("statSaved").textContent = charsSaved.toLocaleString();
+function renderTopHeader() {
+  const ord = currentOrder();
+  document.getElementById("topOrderCode").textContent = ord.code;
+  document.getElementById("topPropertyAddr").textContent = ord.address;
+  document.getElementById("topParcelId").textContent = ord.parcelId;
+  document.getElementById("topCounty").textContent = ord.county;
+  document.getElementById("topBuyer").textContent = ord.buyer;
+  document.getElementById("liveCharsSaved").textContent = savedChars.toLocaleString();
 
-  document.querySelectorAll(".stage-pill").forEach((pill) => {
-    pill.classList.toggle("active", pill.dataset.stage === order.stage);
+  document.querySelectorAll(".step-btn").forEach((btn) => {
+    btn.classList.toggle("active", btn.dataset.stage === ord.stage);
   });
 }
 
-// Render Document Viewer
-function renderDocumentViewer() {
-  const order = getActiveOrder();
-  const switcher = document.getElementById("docSwitcher");
-  switcher.innerHTML = order.documents
+function renderDocPane() {
+  const ord = currentOrder();
+  const tabs = document.getElementById("docSelectorTabs");
+  tabs.innerHTML = ord.docs
     .map(
       (d, idx) => `
-      <button class="doc-tab ${idx === activeDocIdx ? "active" : ""}" data-doc="${idx}">
-        ${d.label}
+      <button type="button" class="doc-pill-btn ${idx === activeDocIdx ? "active" : ""}" data-doc="${idx}">
+        ${d.tab}
       </button>
     `
     )
     .join("");
 
-  switcher.querySelectorAll(".doc-tab").forEach((btn) => {
+  tabs.querySelectorAll(".doc-pill-btn").forEach((btn) => {
     btn.addEventListener("click", () => {
       activeDocIdx = Number(btn.dataset.doc);
-      renderDocumentViewer();
+      renderDocPane();
     });
   });
 
-  const activeDoc = order.documents[activeDocIdx] || order.documents[0];
-  document.getElementById("scannedSheet").innerHTML = activeDoc.html;
+  const activeDoc = ord.docs[activeDocIdx] || ord.docs[0];
+  document.getElementById("recorderDocumentCard").innerHTML = activeDoc.html;
 }
 
-// Render Chain of Title Table
-function renderChainTable() {
-  const order = getActiveOrder();
-  const tbody = document.getElementById("chainTableBody");
-  document.getElementById("chainCount").textContent = order.chain.length;
+function checkDuplicateInstrument() {
+  const inp = document.getElementById("inpInstNo");
+  const box = document.getElementById("dupWarningBox");
+  const txt = document.getElementById("dupWarningText");
+  const val = inp.value.trim().toUpperCase();
 
-  tbody.innerHTML = order.chain
-    .map((item) => {
-      const statusClass =
-        item.status === "Vested"
-          ? "status-vested"
-          : item.status === "Released"
-          ? "status-released"
-          : "status-open";
+  if (confirmedDupInst && confirmedDupInst !== val) {
+    confirmedDupInst = "";
+  }
+
+  const existing = val
+    ? currentOrder().chain.find((row) => row.instNo.toUpperCase() === val)
+    : null;
+
+  if (existing && confirmedDupInst !== val) {
+    inp.classList.add("input-dup");
+    txt.textContent = `Duplicate Inst. # "${val}" already exists (${existing.type} — ${existing.grantor}).`;
+    box.classList.remove("hidden");
+    return true;
+  }
+
+  inp.classList.remove("input-dup");
+  box.classList.add("hidden");
+  return false;
+}
+
+function updateUndoStrip() {
+  const bar = document.getElementById("undoToastBar");
+  if (!removedStack.length) {
+    bar.classList.add("hidden");
+    return;
+  }
+  const latest = removedStack[removedStack.length - 1];
+  document.getElementById("undoMessage").textContent = `Removed ${latest.row.type} (#${latest.row.instNo}).`;
+  bar.classList.remove("hidden");
+}
+
+function renderChain() {
+  const ord = currentOrder();
+  const tbody = document.getElementById("chainRowsBody");
+  document.getElementById("chainTotalCount").textContent = ord.chain.length;
+
+  tbody.innerHTML = ord.chain
+    .map((row, idx) => {
+      const cls =
+        row.status === "Vested"
+          ? "state-vested"
+          : row.status === "Released"
+          ? "state-released"
+          : "state-open";
       return `
         <tr>
-          <td><strong>${item.recorded}</strong><br/><span style="color:#64748b;font-size:11px">Dated ${item.dated}</span></td>
-          <td><strong>${item.type}</strong>${item.notes ? `<br/><span style="color:#475569;font-size:11px">${item.notes}</span>` : ""}</td>
-          <td style="font-family:var(--font-mono)">${item.instNo}</td>
-          <td><strong>From:</strong> ${item.grantor}<br/><strong>To:</strong>${item.grantee}</td>
-          <td style="font-family:var(--font-mono)">${item.amount ? "$" + item.amount : "—"}</td>
-          <td><button class="status-pill ${statusClass}" data-toggle-id="${item.id}" title="Click to cycle status">${item.status}</button></td>
-          <td><button class="btn-del" data-del-id="${item.id}" title="Remove">✕</button></td>
+          <td><strong>${row.recorded}</strong><br/><span style="color:#64748b;font-size:11.5px">Dated ${row.dated}</span></td>
+          <td><strong>${row.type}</strong>${row.notes ? `<br/><span style="color:#475569;font-size:11.5px">${row.notes}</span>` : ""}</td>
+          <td style="font-family:var(--font-code)">${row.instNo}</td>
+          <td><strong>From:</strong> ${row.grantor}<br/><strong>To:</strong> ${row.grantee}</td>
+          <td style="font-family:var(--font-code)">${row.amount ? "$" + row.amount : "—"}</td>
+          <td><button type="button" class="badge-state ${cls}" data-cycle="${idx}">${row.status}</button></td>
+          <td><button type="button" class="btn-remove" data-del="${idx}" title="Delete row">✕</button></td>
         </tr>
       `;
     })
     .join("");
 
-  tbody.querySelectorAll("[data-toggle-id]").forEach((btn) => {
+  tbody.querySelectorAll("[data-cycle]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.toggleId);
-      const row = order.chain.find((c) => c.id === id);
-      const cycle = ["Open / Active", "Vested", "Released"];
-      row.status = cycle[(cycle.indexOf(row.status) + 1) % cycle.length];
-      saveState();
-      renderChainTable();
-      renderCommitment();
+      const idx = Number(btn.dataset.cycle);
+      const states = ["Open / Active", "Vested", "Released"];
+      const curr = ord.chain[idx].status;
+      ord.chain[idx].status = states[(states.indexOf(curr) + 1) % states.length];
+      persistAll();
+      renderChain();
+      renderCommitmentSheet();
     });
   });
 
-  tbody.querySelectorAll("[data-del-id]").forEach((btn) => {
+  tbody.querySelectorAll("[data-del]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      const id = Number(btn.dataset.delId);
-      order.chain = order.chain.filter((c) => c.id !== id);
-      saveState();
-      renderChainTable();
-      renderCommitment();
+      const idx = Number(btn.dataset.del);
+      const [removed] = ord.chain.splice(idx, 1);
+      removedStack.push({ row: removed, index: idx });
+      persistAll();
+      renderChain();
+      renderCommitmentSheet();
+      checkDuplicateInstrument();
+      updateUndoStrip();
     });
   });
 }
 
-// Render Legal & Schedule B
-function renderLegalAndExceptions() {
-  const order = getActiveOrder();
-  const legalBox = document.getElementById("legalDescInput");
-  legalBox.value = order.legalDesc;
-
-  const list = document.getElementById("exceptionsList");
-  list.innerHTML = order.exceptions
+function renderLegalView() {
+  const ord = currentOrder();
+  document.getElementById("txtLegalDesc").value = ord.legalDesc;
+  const list = document.getElementById("exceptionItemsList");
+  list.innerHTML = ord.exceptions
     .map(
       (ex, i) => `
       <li>
-        <span><strong>${i + 1}.</strong>${ex}</span>
-        <button class="btn-del" data-ex-idx="${i}">✕</button>
+        <span><strong>${i + 1}.</strong> ${ex}</span>
+        <button type="button" class="btn-remove" data-rm-exc="${i}">✕</button>
       </li>
     `
     )
     .join("");
 
-  list.querySelectorAll("[data-ex-idx]").forEach((btn) => {
+  list.querySelectorAll("[data-rm-exc]").forEach((btn) => {
     btn.addEventListener("click", () => {
-      order.exceptions.splice(Number(btn.dataset.exIdx), 1);
-      saveState();
-      renderLegalAndExceptions();
-      renderCommitment();
+      ord.exceptions.splice(Number(btn.dataset.rmExc), 1);
+      persistAll();
+      renderLegalView();
+      renderCommitmentSheet();
     });
   });
 }
 
-// Render Live ALTA Commitment
-function renderCommitment() {
-  const order = getActiveOrder();
-  const vestedDoc = [...order.chain].reverse().find((c) => c.status === "Vested");
-  const currentOwner = vestedDoc ? vestedDoc.grantee : "RECORD OWNER NOT YET VESTED";
-  const openItems = order.chain.filter((c) => c.status === "Open / Active");
+function renderCommitmentSheet() {
+  const ord = currentOrder();
+  const vested = [...ord.chain].reverse().find((r) => r.status === "Vested");
+  const ownerName = vested ? vested.grantee : "PENDING VESTING INSTRUMENT";
+  const openLiens = ord.chain.filter((r) => r.status === "Open / Active");
 
-  const reqHtml = openItems.length
-    ? openItems
+  const reqList = openLiens.length
+    ? openLiens
         .map(
-          (item) => `
+          (r) => `
         <li>
-          Payoff, release, and satisfaction of record of that certain <strong>${item.type}</strong>
-          executed by <strong>${item.grantor}</strong> in favor of <strong>${item.grantee}</strong>,
-          dated ${item.dated}, recorded${item.recorded} under Instrument No. <strong>${item.instNo}</strong>${item.amount ? `in the stated amount of <strong>$${item.amount}</strong>` : ""}.
+          Payoff, release, and satisfaction of record of that certain <strong>${r.type}</strong>
+          executed by <strong>${r.grantor}</strong> to <strong>${r.grantee}</strong>,
+          dated ${r.dated}, recorded ${r.recorded} under Instrument No. <strong>${r.instNo}</strong>
+          ${r.amount ? `in the stated amount of <strong>$${r.amount}</strong>` : ""}.
         </li>
       `
         )
         .join("")
-    : "<li>No open monetary liens or mortgages abstracted in the current chain.</li>";
+    : "<li>No open mortgages or liens remaining in the current chain of title.</li>";
 
-  const excHtml = order.exceptions.map((e) => `<li>${e}</li>`).join("");
+  const excList = ord.exceptions.map((e) => `<li>${e}</li>`).join("");
 
-  document.getElementById("commitmentDocument").innerHTML = `
+  document.getElementById("commitmentSheet").innerHTML = `
     <h1>ALTA COMMITMENT FOR TITLE INSURANCE</h1>
-    <p><strong>Commitment No.:</strong> ${order.id}-CMT &nbsp;|&nbsp; <strong>County:</strong> ${order.county} &nbsp;\vert{}&nbsp; <strong>APN:</strong>${order.apn}</p>
-    <p><strong>Property Address:</strong> ${order.address}</p>
+    <p><strong>Commitment No.:</strong> ${ord.code}-CMT &nbsp;|&nbsp; <strong>County:</strong> ${ord.county} &nbsp;|&nbsp; <strong>Parcel ID:</strong> ${ord.parcelId}</p>
+    <p><strong>Property Address:</strong> ${ord.address}</p>
 
-    <h3>Schedule A — Vesting & Proposed Insured</h3>
+    <h3>Schedule A — Vesting &amp; Proposed Insured</h3>
     <ol>
-      <li><strong>Proposed Insured:</strong> ${order.buyer}</li>
+      <li><strong>Proposed Insured:</strong> ${ord.buyer}</li>
       <li><strong>Estate or Interest in the Land:</strong> Fee Simple</li>
-      <li><strong>Title is Vested in:</strong> ${currentOwner}${vestedDoc ? `(by ${vestedDoc.type} recorded ${vestedDoc.recorded}, Inst. #${vestedDoc.instNo})` : ""}</li>
-      <li><strong>Legal Description:</strong> ${order.legalDesc || "<em>Pending legal description entry.</em>"}</li>
+      <li><strong>Title is Vested in:</strong> ${ownerName} ${vested ? `(by ${vested.type} recorded ${vested.recorded}, Inst. #${vested.instNo})` : ""}</li>
+      <li><strong>Legal Description:</strong> ${ord.legalDesc || "<em>Pending legal description.</em>"}</li>
     </ol>
 
-    <h3>Schedule B, Part I — Requirements (Auto-Generated from Open Chain Items)</h3>
+    <h3>Schedule B, Part I — Requirements</h3>
     <ol>
-      <li>Pay the agreed amounts for the interest in the land and/or the mortgage to be insured.</li>
+      <li>Pay the agreed amounts for the interest in the land and/or mortgage to be insured.</li>
       <li>Execute and record proper instruments creating the estate or interest to be insured.</li>
-      ${reqHtml}
+      ${reqList}
     </ol>
 
     <h3>Schedule B, Part II — Exceptions from Coverage</h3>
     <ol>
-      ${excHtml}
+      ${excList}
     </ol>
   `;
 }
 
-// Text Macro Expander (/warr + Space)
-function attachMacroExpander(el) {
-  el.addEventListener("keyup", (e) => {
+// Macro Expansion (/warr + Space)
+document.querySelectorAll(".macro-field").forEach((field) => {
+  field.addEventListener("keyup", (e) => {
     if (e.key !== " ") return;
-    const val = el.value;
-    for (const [trigger, expansion] of Object.entries(MACROS)) {
-      const pattern = new RegExp(`(^|\\s)${trigger}\\s$`);
-      if (pattern.test(val)) {
-        el.value = val.replace(pattern, `$1${expansion} `);
-        const saved = expansion.length - trigger.length;
-        charsSaved += saved;
-        document.getElementById("statSaved").textContent = charsSaved.toLocaleString();
-        saveState();
-        showToast(`Expanded ${trigger} (+${saved} chars saved)`);
-        el.dispatchEvent(new Event("input"));
+    for (const [trigger, text] of Object.entries(MACROS)) {
+      const regex = new RegExp(`(^|\\s)${trigger}\\s$`);
+      if (regex.test(field.value)) {
+        field.value = field.value.replace(regex, `$1${text} `);
+        const diff = text.length - trigger.length;
+        savedChars += diff;
+        document.getElementById("liveCharsSaved").textContent = savedChars.toLocaleString();
+        persistAll();
+        toast(`Expanded ${trigger} (+${diff} chars saved)`);
+        field.dispatchEvent(new Event("input"));
         break;
       }
     }
   });
-}
-
-// Auto-Formatting Helpers
-function formatDateInput(input) {
-  input.addEventListener("input", () => {
-    let v = input.value.replace(/\D/g, "").slice(0, 8);
-    if (v.length >= 5) v = `${v.slice(0, 2)}/${v.slice(2, 4)}/${v.slice(4)}`;
-    else if (v.length >= 3) v = `${v.slice(0, 2)}/${v.slice(2)}`;
-    input.value = v;
-  });
-}
-
-function formatCurrencyInput(input) {
-  input.addEventListener("blur", () => {
-    const raw = input.value.replace(/[^0-9.]/g, "");
-    if (!raw) return;
-    const num = parseFloat(raw);
-    if (!isNaN(num)) {
-      input.value = num.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-    }
-  });
-}
-
-// Live WPM Tracker
-document.addEventListener("keydown", (e) => {
-  if (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey) {
-    const now = Date.now();
-    keystrokeTimestamps.push(now);
-    keystrokeTimestamps = keystrokeTimestamps.filter((t) => now - t <= 15000);
-    const words = keystrokeTimestamps.length / 5;
-    const wpm = Math.round(words * 4);
-    document.getElementById("statWpm").textContent = wpm;
-  }
-
-  // Global Shortcuts
-  if (e.altKey && ["1", "2", "3"].includes(e.key)) {
-    e.preventDefault();
-    const order = getActiveOrder();
-    const idx = Number(e.key) - 1;
-    if (order.documents[idx]) {
-      activeDocIdx = idx;
-      renderDocumentViewer();
-    }
-  }
-  if (e.altKey && e.key.toLowerCase() === "q") switchTab("abstracting");
-  if (e.altKey && e.key.toLowerCase() === "w") switchTab("legal");
-  if (e.altKey && e.key.toLowerCase() === "e") switchTab("commitment");
-  if (e.altKey && e.key.toLowerCase() === "o") {
-    e.preventDefault();
-    document.getElementById("btnAutoFillDoc").click();
-  }
 });
 
-function switchTab(tabName) {
-  document.querySelectorAll(".tab-btn").forEach((b) => b.classList.toggle("active", b.dataset.tab === tabName));
-  document.getElementById("tab-abstracting").classList.toggle("active", tabName === "abstracting");
-  document.getElementById("tab-legal").classList.toggle("active", tabName === "legal");
-  document.getElementById("tab-commitment").classList.toggle("active", tabName === "commitment");
-}
-
-// Form Submission
-document.getElementById("instrumentForm").addEventListener("submit", (e) => {
-  e.preventDefault();
-  const order = getActiveOrder();
-  const newItem = {
-    id: Date.now(),
-    type: document.getElementById("fType").value,
-    instNo: document.getElementById("fInstNo").value.trim(),
-    status: document.getElementById("fStatus").value,
-    dated: document.getElementById("fDated").value.trim(),
-    recorded: document.getElementById("fRecorded").value.trim(),
-    amount: document.getElementById("fAmount").value.trim(),
-    grantor: document.getElementById("fGrantor").value.trim().toUpperCase(),
-    grantee: document.getElementById("fGrantee").value.trim().toUpperCase(),
-    notes: document.getElementById("fNotes").value.trim()
-  };
-
-  order.chain.push(newItem);
-  saveState();
-  e.target.reset();
-  document.getElementById("fType").focus();
-  renderChainTable();
-  renderCommitment();
-  showToast(`Committed ${newItem.type} (${newItem.instNo}) to Chain of Title`);
-});
-
-// Ctrl+Enter inside Instrument Form
-document.getElementById("instrumentForm").addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-    e.preventDefault();
-    document.getElementById("instrumentForm").requestSubmit();
-  }
-});
-
-// OCR Auto-Fill Button
-document.getElementById("btnAutoFillDoc").addEventListener("click", () => {
-  const doc = getActiveOrder().documents[activeDocIdx];
-  if (!doc) return;
-  document.getElementById("fType").value = doc.type;
-  document.getElementById("fInstNo").value = doc.instNo;
-  document.getElementById("fStatus").value = doc.status;
-  document.getElementById("fDated").value = doc.dated;
-  document.getElementById("fRecorded").value = doc.recorded;
-  document.getElementById("fAmount").value = doc.amount;
-  document.getElementById("fGrantor").value = doc.grantor;
-  document.getElementById("fGrantee").value = doc.grantee;
-  document.getElementById("fNotes").value = doc.notes;
-  charsSaved += 95;
-  saveState();
-  document.getElementById("statSaved").textContent = charsSaved.toLocaleString();
-  showToast(`OCR extracted fields from ${doc.label}`);
-});
-
-// Pipeline Stage Clicks
-document.querySelectorAll(".stage-pill").forEach((pill) => {
-  pill.addEventListener("click", () => {
-    getActiveOrder().stage = pill.dataset.stage;
-    saveState();
-    renderOrderList();
-    renderHeader();
-    showToast(`Order moved to ${pill.dataset.stage}`);
+// Auto-format Dates & Currency
+["inpDated", "inpRecorded"].forEach((id) => {
+  const el = document.getElementById(id);
+  el.addEventListener("input", () => {
+    let digits = el.value.replace(/\D/g, "").slice(0, 8);
+    if (digits.length >= 5) digits = `${digits.slice(0, 2)}/${digits.slice(2, 4)}/${digits.slice(4)}`;
+    else if (digits.length >= 3) digits = `${digits.slice(0, 2)}/${digits.slice(2)}`;
+    el.value = digits;
   });
 });
 
-// Tab Buttons
-document.querySelectorAll(".tab-btn").forEach((btn) => {
-  btn.addEventListener("click", () => switchTab(btn.dataset.tab));
-});
-
-// Legal Description Sync
-document.getElementById("legalDescInput").addEventListener("input", (e) => {
-  getActiveOrder().legalDesc = e.target.value;
-  saveState();
-  renderCommitment();
-});
-
-// Add Schedule B Exception
-function addException() {
-  const input = document.getElementById("exceptionInput");
-  const text = input.value.trim();
-  if (!text) return;
-  getActiveOrder().exceptions.push(text);
-  input.value = "";
-  saveState();
-  renderLegalAndExceptions();
-  renderCommitment();
-  showToast("Added Schedule B-II exception");
-}
-
-document.getElementById("btnAddException").addEventListener("click", addException);
-document.getElementById("exceptionInput").addEventListener("keydown", (e) => {
-  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
-    e.preventDefault();
-    addException();
+document.getElementById("inpAmount").addEventListener("blur", (e) => {
+  const clean = e.target.value.replace(/[^0-9.]/g, "");
+  if (!clean) return;
+  const val = parseFloat(clean);
+  if (!isNaN(val)) {
+    e.target.value = val.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
   }
 });
 
-// Uppercase on blur for Grantor/Grantee
-["fGrantor", "fGrantee"].forEach((id) => {
+["inpInstNo", "inpGrantor", "inpGrantee"].forEach((id) => {
   document.getElementById(id).addEventListener("blur", (e) => {
     e.target.value = e.target.value.toUpperCase();
+    if (id === "inpInstNo") checkDuplicateInstrument();
   });
 });
 
-// Modal & Print & Reset
-document.getElementById("btnShortcuts").addEventListener("click", () => {
-  document.getElementById("shortcutsModal").classList.remove("hidden");
-});
-document.getElementById("btnCloseModal").addEventListener("click", () => {
-  document.getElementById("shortcutsModal").classList.add("hidden");
-});
-document.getElementById("btnPrintCommitment").addEventListener("click", () => window.print());
-document.getElementById("btnResetDemo").addEventListener("click", () => {
-  orders = structuredClone(INITIAL_ORDERS);
-  charsSaved = 0;
-  saveState();
-  renderAll();
-  showToast("Demo orders reset");
+document.getElementById("inpInstNo").addEventListener("input", checkDuplicateInstrument);
+document.getElementById("btnConfirmDup").addEventListener("click", () => {
+  confirmedDupInst = document.getElementById("inpInstNo").value.trim().toUpperCase();
+  checkDuplicateInstrument();
 });
 
-// Initialize
-formatDateInput(document.getElementById("fDated"));
-formatDateInput(document.getElementById("fRecorded"));
-formatCurrencyInput(document.getElementById("fAmount"));
-document.querySelectorAll(".macro-enabled").forEach(attachMacroExpander);
+// Undo Delete
+document.getElementById("btnUndoRemove").addEventListener("click", () => {
+  if (!removedStack.length) return;
+  const last = removedStack.pop();
+  const ord = currentOrder();
+  ord.chain.splice(Math.min(last.index, ord.chain.length), 0, last.row);
+  persistAll();
+  renderChain();
+  renderCommitmentSheet();
+  checkDuplicateInstrument();
+  updateUndoStrip();
+  toast(`Restored ${last.row.type} (#${last.row.instNo})`);
+});
 
-function renderAll() {
-  renderOrderList();
-  renderHeader();
-  renderDocumentViewer();
-  renderChainTable();
-  renderLegalAndExceptions();
-  renderCommitment();
-}
+// Form Submit & Shortcuts
+const abstractForm = document.getElementById("abstractForm");
+abstractForm.addEventListener("keydown", (e) => {
+  if ((e.ctrlKey || e.metaKey) && e.key === "Enter") {
+    e.preventDefault();
+    abstractForm.requestSubmit();
+  }
+});
 
-renderAll();
+abstractForm.addEventListener("submit", (e) => {
+  e.preventDefault();
+  if (checkDuplicateInstrument()) {
+    document.getElementById("inpInstNo").focus();
+    return;
+  }
+  const ord = currentOrder();
+  const row = {
+    id: Date.now(),
+    type: document.getElementById("inpType").value,
+    instNo: document.getElementById("inpInstNo").value.trim().toUpperCase(),
+    status: document.getElementById("inpStatus").value,
+    dated: document.getElementById("inpDated").value.trim(),
+    recorded: document.getElementById("inpRecorded").value.trim(),
+    amount: document.getElementById("inpAmount").value.trim(),
+    grantor: document.getElementById("inpGrantor").value.trim().toUpperCase(),
+    grantee: document.getElementById("inpGrantee").value.trim().toUpperCase(),
+    notes: document.getElementById("inpNotes").value.trim()
+  };
+
+  ord.chain.push(row);
+  confirmedDupInst = "";
+  persistAll();
+  abstractForm.reset();
+  checkDuplicateInstrument();
+  renderChain();
+  renderCommitmentSheet();
+  document.getElementById("inpType").focus();
+  toast(`Committed ${row.type} (#${row.instNo})`);
+});
+
+// OCR Auto-Fill
+document.getElementById("btnOcrAssist").addEventListener("click", () => {
+  const doc = currentOrder().docs[activeDocIdx];
+  if (!doc) return;
+  document.getElementById("inpType").value = doc.type;
+  document.getElementById("inpInstNo").value = doc.instNo;
+  document.
