@@ -1,280 +1,106 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>VeriTitle OS — Qualia-Style Title Search & Typing Workspace</title>
-  <link rel="stylesheet" href="styles.css" />
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet" />
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>TitleDesk 2.0 | Title Production Workspace</title>
+<link rel="stylesheet" href="styles.css">
 </head>
 <body>
-  <div class="app-layout">
-    <!-- Left Navigation Rail -->
-    <aside class="nav-rail">
-      <div class="brand-header">
-        <div class="brand-mark">VT</div>
-        <div>
-          <div class="brand-title">VeriTitle OS</div>
-          <div class="brand-subtitle">Title Production &amp; Closing</div>
-        </div>
-      </div>
-
-      <div class="rail-group">
-        <div class="rail-heading">OPEN TITLE ORDERS</div>
-        <div id="orderNavList" class="order-nav-list"></div>
-      </div>
-
-      <div class="rail-group">
-        <div class="rail-heading">TYPING MACROS (TYPE + SPACE)</div>
-        <div class="macro-panel">
-          <div class="macro-item"><code>/warr</code><span>General Warranty</span></div>
-          <div class="macro-item"><code>/mtge</code><span>Deed of Trust Payoff</span></div>
-          <div class="macro-item"><code>/lien</code><span>Tax / Muni Lien</span></div>
-          <div class="macro-item"><code>/ease</code><span>Utility Easement</span></div>
-          <div class="macro-item"><code>/tax</code><span>2026 Tax Exception</span></div>
-          <div class="macro-item"><code>/lot</code><span>Plat Legal Desc.</span></div>
-        </div>
-      </div>
-
-      <div class="rail-bottom">
-        <button type="button" id="btnExportCsv" class="rail-btn">Export Chain CSV</button>
-        <button type="button" id="btnExportJson" class="rail-btn">Export Order JSON</button>
-        <button type="button" id="btnResetAll" class="rail-btn rail-btn-muted">Reset Sample Data</button>
-      </div>
-    </aside>
-
-    <!-- Main Content Area -->
-    <div class="workspace-shell">
-      <!-- Top Order Header -->
-      <header class="order-topbar">
-        <div class="order-identity">
-          <div class="order-id-line">
-            <span id="topOrderCode" class="pill-order">VT-2026-4102</span>
-            <h1 id="topPropertyAddr" class="property-heading">418 Oakridge Boulevard, Plano, TX 75024</h1>
-          </div>
-          <div class="order-details-line">
-            <span>Parcel ID: <strong id="topParcelId">R-8841-002-014</strong></span>
-            <span class="dot">•</span>
-            <span>Jurisdiction: <strong id="topCounty">Collin County, TX</strong></span>
-            <span class="dot">•</span>
-            <span>Proposed Insured: <strong id="topBuyer">Vanguard Realty Partners LLC</strong></span>
-          </div>
-        </div>
-
-        <!-- Qualia Workflow Stage Stepper -->
-        <div class="workflow-stepper" id="workflowStepper">
-          <button type="button" class="step-btn active" data-stage="Title Search">Title Search</button>
-          <button type="button" class="step-btn" data-stage="Examination">Examination</button>
-          <button type="button" class="step-btn" data-stage="Commitment">Commitment</button>
-          <button type="button" class="step-btn" data-stage="Clear to Close">Clear to Close</button>
-        </div>
-
-        <!-- Live Typing Telemetry -->
-        <div class="speed-strip">
-          <div class="speed-box">
-            <span id="liveWpm" class="speed-num">0</span>
-            <span class="speed-label">WPM</span>
-          </div>
-          <div class="speed-box">
-            <span id="liveCharsSaved" class="speed-num teal-text">0</span>
-            <span class="speed-label">Chars Saved</span>
-          </div>
-        </div>
-      </header>
-
-      <!-- Workspace Sub-Navigation -->
-      <div class="sub-tabs">
-        <button type="button" class="sub-tab active" data-view="typing">
-          1. Split Document &amp; Rapid Typing <kbd>Alt+Q</kbd>
-        </button>
-        <button type="button" class="sub-tab" data-view="legal">
-          2. Legal Description &amp; Schedule B <kbd>Alt+W</kbd>
-        </button>
-        <button type="button" class="sub-tab" data-view="commitment">
-          3. ALTA Title Commitment Preview <kbd>Alt+E</kbd>
-        </button>
-      </div>
-
-      <!-- VIEW 1: Clear Split Typing Workspace -->
-      <main id="view-typing" class="split-workbench active">
-        <!-- Left: Clean County Recorder Image Viewer -->
-        <section class="doc-viewer-pane">
-          <div class="section-bar">
-            <div>
-              <span class="section-title">Recorded Instrument Image</span>
-              <span class="section-sub">Switch: Alt+1 / Alt+2 / Alt+3</span>
-            </div>
-            <div id="docSelectorTabs" class="doc-pills"></div>
-          </div>
-
-          <div class="doc-scroll-area">
-            <article id="recorderDocumentCard" class="recorder-paper"></article>
-          </div>
-        </section>
-
-        <!-- Right: Ultra-Clear Typing Form + Chain Table -->
-        <section class="typing-pane">
-          <div class="section-bar">
-            <div>
-              <span class="section-title">Instrument Abstracting Form</span>
-              <span class="section-sub">Press <strong>Ctrl + Enter</strong> to commit row</span>
-            </div>
-            <button type="button" id="btnOcrAssist" class="btn-ocr" title="Auto-fill from active document (Alt+O)">
-              Auto-Fill from Doc (Alt+O)
-            </button>
-          </div>
-
-          <form id="abstractForm" class="clear-form" autocomplete="off">
-            <div class="row-3">
-              <div class="input-group">
-                <label for="inpType">Instrument Type</label>
-                <select id="inpType">
-                  <option value="General Warranty Deed">General Warranty Deed</option>
-                  <option value="Special Warranty Deed">Special Warranty Deed</option>
-                  <option value="Deed of Trust">Deed of Trust / Mortgage</option>
-                  <option value="Tax / Municipal Lien">Tax / Municipal Lien</option>
-                  <option value="Utility Easement">Utility Easement</option>
-                  <option value="Release of Lien">Release of Lien</option>
-                </select>
-              </div>
-
-              <div class="input-group">
-                <label for="inpInstNo">Instrument / Book-Page #</label>
-                <input id="inpInstNo" type="text" placeholder="e.g. 2022-009481" required />
-              </div>
-
-              <div class="input-group">
-                <label for="inpStatus">Chain Status</label>
-                <select id="inpStatus">
-                  <option value="Open / Active">Open / Active</option>
-                  <option value="Vested">Vested Owner</option>
-                  <option value="Released">Released / Prior</option>
-                </select>
-              </div>
-            </div>
-
-            <div id="dupWarningBox" class="inline-warning hidden">
-              <span id="dupWarningText"></span>
-              <button type="button" id="btnConfirmDup" class="btn-tiny">Allow Duplicate</button>
-            </div>
-
-            <div class="row-3">
-              <div class="input-group">
-                <label for="inpDated">Dated (MM/DD/YYYY)</label>
-                <input id="inpDated" type="text" placeholder="04/12/2022" maxlength="10" required />
-              </div>
-
-              <div class="input-group">
-                <label for="inpRecorded">Recorded (MM/DD/YYYY)</label>
-                <input id="inpRecorded" type="text" placeholder="04/15/2022" maxlength="10" required />
-              </div>
-
-              <div class="input-group">
-                <label for="inpAmount">Consideration / Principal ($)</label>
-                <input id="inpAmount" type="text" placeholder="540,000.00" />
-              </div>
-            </div>
-
-            <div class="row-2">
-              <div class="input-group">
-                <label for="inpGrantor">Grantor / Borrower (Auto-Caps)</label>
-                <input id="inpGrantor" type="text" placeholder="BROOKS, DANIEL & HANNAH" required />
-              </div>
-
-              <div class="input-group">
-                <label for="inpGrantee">Grantee / Beneficiary (Auto-Caps)</label>
-                <input id="inpGrantee" type="text" placeholder="LONE STAR NATIONAL BANK" required />
-              </div>
-            </div>
-
-            <div class="input-group">
-              <label for="inpNotes">Examiner Notes &amp; Schedule B Clause (Type <code>/mtge</code>, <code>/warr</code>, <code>/lien</code> + Space)</label>
-              <input id="inpNotes" type="text" class="macro-field" placeholder="Start typing notes or a /macro + Space..." />
-            </div>
-
-            <div class="form-footer-bar">
-              <span class="hint-text">Auto-saved locally • <kbd>Tab</kbd> next field • <kbd>Ctrl+Enter</kbd> commit</span>
-              <button type="submit" class="btn-submit">Commit to Chain of Title</button>
-            </div>
-          </form>
-
-          <!-- Undo Bar -->
-          <div id="undoToastBar" class="undo-strip hidden">
-            <span id="undoMessage">Removed instrument from chain.</span>
-            <button type="button" id="btnUndoRemove" class="btn-tiny-light">Undo Delete</button>
-          </div>
-
-          <!-- Chain of Title Table -->
-          <div class="chain-box">
-            <div class="chain-box-header">
-              <h2>Abstracted Chain of Title (<span id="chainTotalCount">0</span>)</h2>
-              <span>Click any status badge to cycle state</span>
-            </div>
-            <div class="table-container">
-              <table class="data-table">
-                <thead>
-                  <tr>
-                    <th>Recorded</th>
-                    <th>Instrument</th>
-                    <th>Inst. #</th>
-                    <th>Grantor → Grantee</th>
-                    <th>Amount</th>
-                    <th>Status</th>
-                    <th></th>
-                  </tr>
-                </thead>
-                <tbody id="chainRowsBody"></tbody>
-              </table>
-            </div>
-          </div>
-        </section>
-      </main>
-
-      <!-- VIEW 2: Legal Description & Schedule B -->
-      <main id="view-legal" class="single-workbench">
-        <div class="cards-2col">
-          <div class="surface-card">
-            <div class="surface-card-head">
-              <h2>Schedule A — Legal Description</h2>
-              <span class="tag-teal">Type <code>/lot</code> + Space</span>
-            </div>
-            <p class="surface-desc">Enter or expand the full metes &amp; bounds or recorded subdivision plat description.</p>
-            <textarea id="txtLegalDesc" class="clear-textarea macro-field" rows="9" placeholder="Type /lot + Space to insert recorded plat description..."></textarea>
-          </div>
-
-          <div class="surface-card">
-            <div class="surface-card-head">
-              <h2>Schedule B-II — Exceptions from Coverage</h2>
-              <span class="tag-teal">Type <code>/ease</code> or <code>/tax</code> + Space</span>
-            </div>
-            <p class="surface-desc">Add exceptions that flow directly into Schedule B-II of the Title Commitment.</p>
-            <textarea id="txtNewException" class="clear-textarea macro-field" rows="4" placeholder="Type /ease + Space or /tax + Space..."></textarea>
-            <div style="margin-top: 10px; display: flex; justify-content: flex-end;">
-              <button type="button" id="btnAddException" class="btn-submit">Add Schedule B-II Exception</button>
-            </div>
-            <ul id="exceptionItemsList" class="exc-list"></ul>
-          </div>
-        </div>
-      </main>
-
-      <!-- VIEW 3: Live ALTA Title Commitment -->
-      <main id="view-commitment" class="single-workbench">
-        <div class="commitment-bar">
-          <div>
-            <h2>ALTA Commitment for Title Insurance (Live Output)</h2>
-            <p>Automatically compiles vesting ownership, open Schedule B-I payoff requirements, and Schedule B-II exceptions.</p>
-          </div>
-          <button type="button" id="btnPrintDoc" class="btn-submit">Print / Save PDF</button>
-        </div>
-        <div id="commitmentSheet" class="commitment-doc"></div>
-      </main>
+<header class="top">
+ <div class="logo">TitleDesk 2.0 <small>Title Search · Typing · Commitment Workspace</small></div>
+ <div class="topactions">
+  <button class="secondary" onclick="saveDraft()">Save Draft</button><button class="secondary" onclick="document.getElementById('loadFile').click()">Import JSON</button><input id="loadFile" type="file" accept=".json,application/json" hidden onchange="importJSON(event)">
+  <button class="secondary" onclick="exportJSON()">Export JSON</button><button class="secondary" onclick="exportCSV()">Export Instruments CSV</button><button onclick="go('preview')">Preview Commitment</button>
+ </div>
+</header>
+<div class="wrap">
+ <div class="warning"><b>Prototype / workpaper only:</b> This GitHub Pages application stores information in the browser on this device. It is not connected to public records, title plants, e-recording, underwriting systems or a settlement platform. Verify all facts, legal descriptions, requirements, exceptions and state-specific rules. Do not enter confidential consumer data into a public or shared device.</div>
+ <div class="layout">
+  <nav class="sidebar noprint">
+   <button class="navbtn active" data-page="dashboard" onclick="go('dashboard')">▦ <b>Dashboard</b><span>01</span></button>
+   <button class="navbtn" data-page="order" onclick="go('order')">▤ Order & Property<span>02</span></button>
+   <button class="navbtn" data-page="typing" onclick="go('typing')">⌨ Instrument Typing<span>03</span></button>
+   <button class="navbtn" data-page="scheduleA" onclick="go('scheduleA')">A Schedule A<span>04</span></button>
+   <button class="navbtn" data-page="b1" onclick="go('b1')">☷ Schedule B-I<span>05</span></button>
+   <button class="navbtn" data-page="b2" onclick="go('b2')">☷ Schedule B-II<span>06</span></button>
+   <button class="navbtn" data-page="preview" onclick="go('preview')">▧ Commitment Preview<span>07</span></button>
+  </nav>
+  <main class="content">
+   <section id="dashboard" class="panel active">
+    <h1>Production Dashboard</h1><p class="sub">One workspace for order setup, instrument abstraction and commitment drafting.</p>
+    <div class="stats"><div class="stat"><b id="countDocs">0</b><small>Instruments entered</small></div><div class="stat"><b id="countB1">0</b><small>Requirements</small></div><div class="stat"><b id="countB2">0</b><small>Exceptions</small></div><div class="stat"><b id="completion">0%</b><small>Core fields completed</small></div></div>
+    <div class="bar"><h3>Quick actions</h3></div>
+    <div class="toolbar"><button onclick="go('order')">Start / Edit Order</button><button onclick="go('typing')">+ Enter Instrument</button><button class="secondary" onclick="go('scheduleA')">Edit Schedule A</button><button class="secondary" onclick="go('preview')">Build Preview</button></div>
+    <h2>Typing shortcuts</h2>
+    <p class="sub">Use the keyboard to speed up repetitive data entry.</p>
+    <div class="grid">
+     <div class="field"><label>Move to next field</label><div><span class="kbd">Tab</span></div></div>
+     <div class="field"><label>Move to previous field</label><div><span class="kbd">Shift</span> + <span class="kbd">Tab</span></div></div>
+     <div class="field"><label>Save draft</label><div><span class="kbd">Ctrl</span> + <span class="kbd">S</span></div></div>
+     <div class="field"><label>Find a dropdown option</label><div>Type the first letters</div></div>
     </div>
-  </div>
-
-  <div id="floatingToast" class="floating-toast"></div>
-
-  <script src="app.js"></script>
-</body>
-</html>
+    <h2>Instrument register</h2><div id="dashInstrumentTable"></div>
+   </section>
+   <section id="order" class="panel">
+    <h1>Order & Property Details</h1><p class="sub">Set up the search file. The information entered here is reused in the commitment preview.</p>
+    <h2>Order details</h2><div class="grid">
+     <div class="field"><label>File / Order Number</label><input data-k="fileNo" placeholder="TS-2026-001"></div><div class="field"><label>Loan Number</label><input data-k="loanNo"></div><div class="field"><label>Search Type</label><select data-k="searchType"><option>Current Owner Search</option><option>Two Owner Search</option><option>Full Search</option><option>Update / Datedown</option><option>Purchase</option><option>Refinance</option></select></div><div class="field"><label>Search Effective Date</label><input data-k="effectiveDate" type="datetime-local"></div>
+     <div class="field"><label>State</label><select data-k="state"><option value="">Select state</option><option>Florida</option><option>Colorado</option><option>Hawaii</option><option>Other</option></select></div><div class="field"><label>County</label><input data-k="county"></div><div class="field"><label>Examiner / Abstractor</label><input data-k="examiner"></div><div class="field"><label>Prepared Date</label><input data-k="preparedDate" type="date"></div>
+     <div class="field w2"><label>Property Address</label><input data-k="address" placeholder="Street, City, State, ZIP"></div><div class="field"><label>Parcel / APN</label><input data-k="apn"></div><div class="field"><label>Tax ID (optional)</label><input data-k="taxId"></div>
+    </div>
+    <h2>Parties & vesting</h2><div class="grid">
+     <div class="field w2"><label>Current Owner / Vested Owner</label><input data-k="owner" placeholder="Exact vesting name(s)"></div><div class="field w2"><label>Borrower / Proposed Insured</label><input data-k="borrower"></div><div class="field w2"><label>Lender / Mortgagee</label><input data-k="lender"></div><div class="field w2"><label>Seller / Grantor (if applicable)</label><input data-k="seller"></div>
+    </div>
+    <h2>Legal description</h2><div class="grid">
+     <div class="field"><label>Subdivision</label><input data-k="subdivision"></div><div class="field"><label>Lot</label><input data-k="lot"></div><div class="field"><label>Block</label><input data-k="block"></div><div class="field"><label>Unit</label><input data-k="unit"></div>
+     <div class="field w4"><label>Full Legal Description</label><textarea data-k="legal" style="min-height:145px" placeholder="Paste exact legal description. Preserve all punctuation, calls, lot/block, plat references, section-township-range and recording references."></textarea><span class="hint">Do not paraphrase a legal description. Compare against the source instrument and approved commitment.</span></div>
+     <div class="field w4"><label>Search Notes / Open Items</label><textarea data-k="notes"></textarea></div>
+    </div>
+    <div class="toolbar"><button onclick="saveDraft()">Save Order Draft</button><button class="secondary" onclick="go('typing')">Continue to Instrument Typing →</button></div>
+   </section>
+   <section id="typing" class="panel">
+    <h1>Instrument Typing Desk</h1><p class="sub">Keyboard-first entry with reusable document types, indexed fields, editable register and automatic workpaper transfer.</p>
+    <div class="grid">
+     <div class="field"><label>Instrument Type</label><input id="docType" list="docTypes" placeholder="Select or type instrument"><datalist id="docTypes"></datalist></div>
+     <div class="field"><label>Recording Date</label><input id="recDate" type="date"></div><div class="field"><label>Instrument / Document No.</label><input id="docNo" placeholder="Recording number"></div><div class="field"><label>Official Records Book</label><input id="book" placeholder="Book"></div>
+     <div class="field"><label>Page</label><input id="page" placeholder="Page"></div><div class="field"><label>County</label><input id="docCounty" placeholder="County"></div><div class="field"><label>State</label><input id="docState" placeholder="State"></div><div class="field"><label>Case Number</label><input id="caseNo" placeholder="For judgments / court records"></div>
+     <div class="field w2"><label>Grantor / Mortgagor / Debtor</label><input id="grantor" placeholder="Name as indexed"></div><div class="field w2"><label>Grantee / Mortgagee / Creditor</label><input id="grantee" placeholder="Name as indexed"></div>
+     <div class="field"><label>Original Principal / Lien Amount ($)</label><input id="amount" inputmode="decimal" placeholder="0.00"></div><div class="field"><label>Maturity Date</label><input id="maturity" type="date"></div><div class="field"><label>Interest Rate</label><input id="rate" placeholder="e.g. 6.25%"></div><div class="field"><label>Execution Date</label><input id="execution" type="date"></div>
+     <div class="field w2"><label>Property / Legal Reference</label><input id="propertyRef" placeholder="Lot / Block / Subdivision / parcel"></div><div class="field w2"><label>Related Instrument No. (assignment / release / mod)</label><input id="relatedDoc" placeholder="Original mortgage / related document"></div>
+     <div class="field w4"><label>Vesting / Interest Conveyed / Instrument Terms</label><textarea id="terms" placeholder="Enter interest conveyed, capacity, assignment details, lien scope, release wording or other relevant terms."></textarea></div>
+     <div class="field w4"><label>Abstractor Notes / Follow-up</label><textarea id="docNotes" placeholder="Index variations, parties checked, open issues, source reference..."></textarea></div>
+    </div>
+    <div class="toolbar"><button onclick="addInstrument()">+ Add to Instrument Register</button><button class="secondary" onclick="clearDocForm()">Clear Form</button><button class="ghost" onclick="loadDocTemplate()">Insert Type Guidance</button></div>
+    <h2>Instrument register <span class="chip" id="instrumentCount">0 records</span></h2>
+    <div class="bar"><div class="barleft"><input id="instrumentSearch" placeholder="Search name, type, document number..." oninput="renderInstruments()" style="max-width:310px"><select id="typeFilter" onchange="renderInstruments()" style="max-width:220px"><option value="">All instrument types</option></select></div><div class="barright"><button class="secondary" onclick="exportCSV()">Export CSV</button></div></div>
+    <div id="instrumentList"></div>
+   </section>
+   <section id="scheduleA" class="panel">
+    <h1>Schedule A</h1><p class="sub">Commitment information, policy details, estate, vesting and land description. Enter only verified information.</p>
+    <div class="grid">
+     <div class="field"><label>Commitment Number</label><input data-k="commitNo"></div><div class="field"><label>Revision</label><input data-k="revision" placeholder="0"></div><div class="field"><label>Commitment Date</label><input data-k="commitDate" type="datetime-local"></div><div class="field"><label>Issuing Agent / Company</label><input data-k="company"></div>
+     <div class="field w2"><label>Issuing Office</label><input data-k="office"></div><div class="field"><label>Owner Policy Amount ($)</label><input data-k="ownerAmount" inputmode="decimal"></div><div class="field"><label>Loan Policy Amount ($)</label><input data-k="loanAmount" inputmode="decimal"></div>
+     <div class="field"><label>Estate / Interest</label><select data-k="estate"><option>Fee Simple</option><option>Leasehold</option><option>Life Estate</option><option>Other</option></select></div><div class="field w2"><label>Owner Proposed Insured</label><input data-k="ownerInsured"></div><div class="field w2"><label>Loan Proposed Insured</label><input data-k="loanInsured"></div>
+     <div class="field w4"><label>Vesting Statement</label><textarea data-k="vesting" placeholder="Title is vested in..."></textarea></div>
+     <div class="field w4"><label>Schedule A Legal Description Override (optional)</label><textarea data-k="scheduleLegal" placeholder="Leave blank to use the Order & Property legal description."></textarea></div>
+    </div>
+    <div class="toolbar"><button onclick="copyOrderVesting()">Copy current owner into vesting</button><button class="secondary" onclick="go('b1')">Continue to Schedule B-I →</button></div>
+   </section>
+   <section id="b1" class="panel">
+    <h1>Schedule B, Part I — Requirements</h1><p class="sub">Items to be completed or satisfied before policy issuance. Starter language is illustrative and must be reviewed for the transaction and state.</p>
+    <div class="bar"><h3>Requirement list</h3><div class="barright"><button class="secondary" onclick="loadStarter('b1')">Load sample starters</button><button onclick="addSchedule('b1')">+ Add Requirement</button></div></div><div id="b1List"></div>
+   </section>
+   <section id="b2" class="panel">
+    <h1>Schedule B, Part II — Exceptions</h1><p class="sub">Matters proposed to be excepted from coverage. Confirm whether each matter applies, is subordinate, released or otherwise handled.</p>
+    <div class="bar"><h3>Exception list</h3><div class="barright"><button class="secondary" onclick="loadStarter('b2')">Load sample starters</button><button onclick="addSchedule('b2')">+ Add Exception</button></div></div><div id="b2List"></div>
+   </section>
+   <section id="preview" class="panel">
+    <div class="bar noprint"><div><h1>Commitment Preview</h1><p class="sub">Draft preview assembled from your entries.</p></div><div class="barright"><button class="secondary" onclick="renderPreview()">Refresh</button><button onclick="window.print()">Print / Save PDF</button></div></div>
+    <div id="previewContent" class="preview"><p class="empty">Click Refresh Preview to assemble the draft.</p></div>
+   </section>
+  </main>
+ </div>
+</div>
+<div class="toast" id="toast"></div>
+<script src="app.js"></script>
+</body></html>
