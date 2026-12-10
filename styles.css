@@ -3,3 +3,11 @@
 /* Today build: visible focus and disabled states */
 button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid #78a9ff;outline-offset:2px}
 button{cursor:pointer}
+
+
+/* Fix: force readable native select menus in browsers using dark/high-contrast themes. */
+html, body { color-scheme: light; }
+.form-grid select, .filter-row select, #docType { color: #172337 !important; background-color: #ffffff !important; color-scheme: light; }
+.form-grid select option, .filter-row select option, #docType option { color: #172337 !important; background-color: #ffffff !important; font-weight: 500; }
+.form-grid select optgroup, #docType optgroup { color: #536176 !important; background-color: #f2f5fa !important; font-weight: 800; }
+#docType { min-height: 42px; }
