@@ -11,3 +11,13 @@ html, body { color-scheme: light; }
 .form-grid select option, .filter-row select option, #docType option { color: #172337 !important; background-color: #ffffff !important; font-weight: 500; }
 .form-grid select optgroup, #docType optgroup { color: #536176 !important; background-color: #f2f5fa !important; font-weight: 800; }
 #docType { min-height: 42px; }
+
+/* Typing-desk usability refinements */
+#newDocBtn{white-space:nowrap}
+#typing .form-grid{align-items:start}
+#typing label{font-size:13px;font-weight:650;color:#263650;gap:8px}
+#typing input,#typing select,#typing textarea{font-size:15px;line-height:1.5;padding:12px 13px;min-height:44px;border:1px solid #cbd5e1;border-radius:10px;background:#fff;color:#172337;transition:border-color .15s,box-shadow .15s}
+#typing textarea{min-height:88px;resize:vertical}
+#typing input:focus,#typing select:focus,#typing textarea:focus{outline:none;border-color:#3569df;box-shadow:0 0 0 3px rgba(53,105,223,.13)}
+#typing .card-actions{position:sticky;bottom:12px;z-index:4;background:rgba(255,255,255,.96);padding:12px;border:1px solid #e2e8f0;border-radius:14px;box-shadow:0 8px 24px rgba(20,35,60,.09)}
+@media(max-width:700px){#typing .card-actions{position:static}#newDocBtn{font-size:12px;padding:9px 11px}}
