@@ -1,0 +1,15 @@
+{
+  "name": "titledesk-cloudflare",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler pages dev .",
+    "deploy": "wrangler pages deploy . --project-name=titledesk-workspace",
+    "db:create": "wrangler d1 create titledesk-db",
+    "db:migrate:local": "wrangler d1 migrations apply titledesk-db --local",
+    "db:migrate:remote": "wrangler d1 migrations apply titledesk-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.34.0"
+  }
+}
